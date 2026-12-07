@@ -1,7 +1,7 @@
 variable "project" {
   description = "Project name (must match the lab environment)."
   type        = string
-  default     = "ai-research-lab"
+  default     = "pilotlight"
 }
 
 variable "environment" {

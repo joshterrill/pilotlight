@@ -3,7 +3,7 @@
 variable "project" {
   description = "Project name; prefixes every resource and is the Project tag."
   type        = string
-  default     = "ai-research-lab"
+  default     = "pilotlight"
   validation {
     condition     = can(regex("^[a-z][a-z0-9-]{2,30}$", var.project))
     error_message = "project must be 3-31 lowercase letters, digits or hyphens, starting with a letter."

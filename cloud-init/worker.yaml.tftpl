@@ -15,7 +15,7 @@ write_files:
     permissions: "0644"
     content: |
       [Unit]
-      Description=AI research lab: one-time host provisioning
+      Description=Pilotlight: one-time host provisioning
       Wants=network-online.target
       After=network-online.target cloud-config.service
       ConditionPathExists=!/var/lib/lab/bootstrap-complete
@@ -36,7 +36,7 @@ write_files:
     permissions: "0644"
     content: |
       [Unit]
-      Description=AI research lab: per-boot release check and service start
+      Description=Pilotlight: per-boot release check and service start
       Wants=network-online.target
       After=network-online.target lab-firstboot.service
       ConditionPathExists=/var/lib/lab/bootstrap-complete

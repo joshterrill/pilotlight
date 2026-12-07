@@ -1,5 +1,5 @@
 [Unit]
-Description=AI research lab: daily backup
+Description=Pilotlight: daily backup
 
 [Timer]
 OnCalendar=daily

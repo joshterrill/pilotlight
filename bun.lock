@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "ai-research-lab",
+      "name": "pilotlight",
       "devDependencies": {
         "@lab/contracts": "workspace:*",
         "@lab/control-plane": "workspace:*",

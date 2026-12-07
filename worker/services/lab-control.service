@@ -1,5 +1,5 @@
 [Unit]
-Description=AI research lab: control plane (dashboard API, AWS reconciler, wake coordinator)
+Description=Pilotlight: control plane (dashboard API, AWS reconciler, wake coordinator)
 Wants=network-online.target
 After=network-online.target
 RequiresMountsFor=/srv/lab

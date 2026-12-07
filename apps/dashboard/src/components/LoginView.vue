@@ -21,7 +21,7 @@ async function submit() {
 <template>
   <div class="flex min-h-screen items-center justify-center p-4">
     <form class="card w-full max-w-sm" data-testid="login-form" @submit.prevent="submit">
-      <h1 class="mb-1 text-lg font-semibold">AI Research Lab</h1>
+      <h1 class="mb-1 text-lg font-semibold">Pilotlight</h1>
       <p class="muted mb-4 text-sm">Sign in with the operator password to continue.</p>
       <label class="label" for="login-credential">Operator password</label>
       <input

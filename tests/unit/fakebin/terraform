@@ -10,11 +10,11 @@ case "$*" in
   *"output -json"*)
     if [ "${FAKE_TF_NO_STATE:-0}" = 1 ]; then echo "Error: Backend initialization required, please run \"terraform init\"" >&2; exit 1; fi
     if [[ "$*" == *bootstrap* ]]; then
-      echo '{"state_bucket":{"value":"ai-research-lab-lab-tfstate-123456789012"},"release_bucket":{"value":"ai-research-lab-lab-releases-123456789012"},"backup_bucket":{"value":"ai-research-lab-lab-backups-123456789012"},"deployer_role_arn":{"value":null}}'
+      echo '{"state_bucket":{"value":"pilotlight-lab-tfstate-123456789012"},"release_bucket":{"value":"pilotlight-lab-releases-123456789012"},"backup_bucket":{"value":"pilotlight-lab-backups-123456789012"},"deployer_role_arn":{"value":null}}'
     elif [ -n "${FAKE_TF_OUTPUTS:-}" ]; then
       printf '%s\n' "$FAKE_TF_OUTPUTS"
     else
-      echo '{"worker_instance_id":{"value":"i-0aaaaaaaaaaaaaaaa"},"gpu_instance_id":{"value":"i-0bbbbbbbbbbbbbbbb"},"aws_region":{"value":"us-west-2"},"aws_account_id":{"value":"123456789012"},"project":{"value":"ai-research-lab"},"environment":{"value":"lab"},"dashboard_url":{"value":"https://lab-worker.tail1234.ts.net"}}'
+      echo '{"worker_instance_id":{"value":"i-0aaaaaaaaaaaaaaaa"},"gpu_instance_id":{"value":"i-0bbbbbbbbbbbbbbbb"},"aws_region":{"value":"us-west-2"},"aws_account_id":{"value":"123456789012"},"project":{"value":"pilotlight"},"environment":{"value":"lab"},"dashboard_url":{"value":"https://lab-worker.tail1234.ts.net"}}'
     fi ;;
   *) : ;;
 esac

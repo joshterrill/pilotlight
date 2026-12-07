@@ -1,5 +1,5 @@
 [Unit]
-Description=AI research lab: GPU supervisor (admission, jobs, engine lifecycle; mTLS on the private port)
+Description=Pilotlight: GPU supervisor (admission, jobs, engine lifecycle; mTLS on the private port)
 Wants=network-online.target
 After=network-online.target lab-idle-guard.service
 Requires=lab-idle-guard.service

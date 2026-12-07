@@ -1,4 +1,4 @@
-# AI research lab
+# Pilotlight
 
 A self-hosted LLM lab on AWS: one always-on CPU worker (OpenCode, dashboard, inference gateway) and one
 on-demand GPU that starts when an inference request arrives and powers itself off after 15 idle minutes.

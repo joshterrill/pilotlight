@@ -6,8 +6,8 @@ variables {
   availability_zone = "us-west-2b"
   worker_ami_id     = "ami-0123456789abcdef0"
   gpu_ami_id        = "ami-0fedcba9876543210"
-  release_bucket    = "ai-research-lab-lab-releases-123456789012"
-  backup_bucket     = "ai-research-lab-lab-backups-123456789012"
+  release_bucket    = "pilotlight-lab-releases-123456789012"
+  backup_bucket     = "pilotlight-lab-backups-123456789012"
   release_sha256    = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   release_key       = "releases/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/lab-release.tar.gz"
 }
@@ -186,19 +186,19 @@ run "gpu_instance_is_stop_only_and_locked_down" {
     source = "../../modules/gpu"
   }
   variables {
-    name                = "ai-research-lab-lab"
-    project             = "ai-research-lab"
+    name                = "pilotlight-lab"
+    project             = "pilotlight"
     environment         = "lab"
     ami_id              = "ami-0fedcba9876543210"
     instance_type       = "g7e.8xlarge"
     subnet_id           = "subnet-0123456789abcdef0"
     private_ip          = "10.42.10.20"
     security_group_id   = "sg-0123456789abcdef0"
-    instance_profile    = "ai-research-lab-lab-gpu"
+    instance_profile    = "pilotlight-lab-gpu"
     associate_public_ip = true
     root_gib            = 100
     user_data           = "#cloud-config"
-    worker_role_name    = "ai-research-lab-lab-worker"
+    worker_role_name    = "pilotlight-lab-worker"
   }
   assert {
     condition     = aws_instance.this.instance_initiated_shutdown_behavior == "stop" && aws_instance.this.disable_api_termination
@@ -232,13 +232,13 @@ run "worker_instance_is_stop_only_and_locked_down" {
     source = "../../modules/worker"
   }
   variables {
-    name                = "ai-research-lab-lab"
+    name                = "pilotlight-lab"
     ami_id              = "ami-0123456789abcdef0"
     instance_type       = "r8i-flex.large"
     subnet_id           = "subnet-0123456789abcdef0"
     private_ip          = "10.42.10.10"
     security_group_id   = "sg-0123456789abcdef0"
-    instance_profile    = "ai-research-lab-lab-worker"
+    instance_profile    = "pilotlight-lab-worker"
     associate_public_ip = true
     root_gib            = 30
     user_data           = "#cloud-config"
@@ -263,7 +263,7 @@ run "data_volumes_are_independent_and_encrypted" {
     source = "../../modules/storage"
   }
   variables {
-    name                       = "ai-research-lab-lab"
+    name                       = "pilotlight-lab"
     availability_zone          = "us-west-2b"
     worker_data_gib            = 250
     gpu_model_gib              = 1024
@@ -292,7 +292,7 @@ run "network_has_no_inbound_from_the_internet" {
     source = "../../modules/network"
   }
   variables {
-    name              = "ai-research-lab-lab"
+    name              = "pilotlight-lab"
     vpc_cidr          = "10.42.0.0/16"
     subnet_cidr       = "10.42.10.0/24"
     nat_subnet_cidr   = "10.42.20.0/24"
@@ -330,7 +330,7 @@ run "private_nat_mode_removes_public_addresses" {
     source = "../../modules/network"
   }
   variables {
-    name              = "ai-research-lab-lab"
+    name              = "pilotlight-lab"
     vpc_cidr          = "10.42.0.0/16"
     subnet_cidr       = "10.42.10.0/24"
     nat_subnet_cidr   = "10.42.20.0/24"
@@ -356,7 +356,7 @@ run "public_access_opens_only_the_web_ports_on_the_worker" {
     source = "../../modules/network"
   }
   variables {
-    name              = "ai-research-lab-lab"
+    name              = "pilotlight-lab"
     vpc_cidr          = "10.42.0.0/16"
     subnet_cidr       = "10.42.10.0/24"
     nat_subnet_cidr   = "10.42.20.0/24"
@@ -386,7 +386,7 @@ run "vpn_access_allows_tailscale_out_and_nothing_in" {
     source = "../../modules/network"
   }
   variables {
-    name              = "ai-research-lab-lab"
+    name              = "pilotlight-lab"
     vpc_cidr          = "10.42.0.0/16"
     subnet_cidr       = "10.42.10.0/24"
     nat_subnet_cidr   = "10.42.20.0/24"

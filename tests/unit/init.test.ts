@@ -228,7 +228,7 @@ describe("./init.sh", () => {
     const result = run(["--no-aws"], {}, answers);
     expect(result.err).toBe("");
     expect(result.code).toBe(0);
-    expect(result.out).toContain("Project name (prefixes every resource) [ai-research-lab]: ");
+    expect(result.out).toContain("Project name (prefixes every resource) [pilotlight]: ");
     expect(result.out).toContain("GPU instance type (on-demand inference host) [g7e.8xlarge]: ");
     expect(result.out).toContain("Idle cutoff, seconds [900]: ");
     expect(result.out).toContain("Dashboard access: private, public or vpn [private]: ");
@@ -324,9 +324,9 @@ describe("./init.sh", () => {
     expect(terraform).toMatch(/-chdir=.*infra\/environments\/lab init -input=false -backend-config=backend.hcl/);
     expect(terraform).not.toMatch(/environments\/lab (apply|plan)/);
     const backend = read("infra/environments/lab/backend.hcl");
-    expect(backend).toContain('bucket       = "ai-research-lab-lab-tfstate-123456789012"');
+    expect(backend).toContain('bucket       = "pilotlight-lab-tfstate-123456789012"');
     expect(backend).toContain("use_lockfile = true");
-    expect(tfvars()).toContain('release_bucket               = "ai-research-lab-lab-releases-123456789012"');
+    expect(tfvars()).toContain('release_bucket               = "pilotlight-lab-releases-123456789012"');
     expect(read("infra/bootstrap/terraform.tfvars")).toContain('owner       = "operator@example.com"');
   });
 
@@ -352,7 +352,7 @@ describe("./init.sh", () => {
       const parsed = JSON.parse(line.slice(4, line.indexOf(" mode=")));
       return [parsed.Name, { type: parsed.Type, mode: line.slice(line.indexOf(" mode=") + 6) }];
     }));
-    const prefix = "/ai-research-lab/lab";
+    const prefix = "/pilotlight/lab";
     expect(Object.keys(stored).sort()).toEqual([
       `${prefix}/gpu/hf-token`, `${prefix}/gpu/server-cert`, `${prefix}/gpu/server-key`, `${prefix}/shared/ca-cert`,
       `${prefix}/worker/control-client-cert`, `${prefix}/worker/control-client-key`, `${prefix}/worker/gateway-client-cert`,
@@ -386,11 +386,11 @@ describe("./init.sh", () => {
     expect(result.err).toBe("");
     expect(result.code).toBe(0);
     const names = readFileSync(`${logs.aws}.puts`, "utf8").trim().split("\n").map((line) => JSON.parse(line.slice(4, line.indexOf(" mode="))).Name as string);
-    expect(names).toContain("/ai-research-lab/lab/worker/operator-credential");
+    expect(names).toContain("/pilotlight/lab/worker/operator-credential");
     expect(names.filter((name) => name.includes("tailscale"))).toEqual([]);
     expect(readFileSync(`${logs.aws}.values`, "utf8")).not.toContain("tskey-auth");
     expect(result.out).toContain("dashboard password");
-    expect(result.out).toContain("aws ssm get-parameter --with-decryption --name /ai-research-lab/lab/worker/operator-credential");
+    expect(result.out).toContain("aws ssm get-parameter --with-decryption --name /pilotlight/lab/worker/operator-credential");
     expect(result.out).not.toMatch(/Tailscale auth key/);
   });
 

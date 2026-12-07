@@ -131,7 +131,7 @@ export function createApp(services: Services, transport: Transport) {
   };
 
   const app = new Elysia()
-    .use(openapi({ path: "/api/v1/openapi", documentation: { info: { title: "AI research lab management API", version: config.version } } }))
+    .use(openapi({ path: "/api/v1/openapi", documentation: { info: { title: "Pilotlight management API", version: config.version } } }))
     .derive(() => ({ requestId: crypto.randomUUID() }))
     .onAfterHandle(({ set, request, requestId }) => {
       Object.assign(set.headers, SECURITY_HEADERS, { [HEADERS.requestId]: requestId });

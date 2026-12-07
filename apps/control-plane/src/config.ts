@@ -60,7 +60,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const secretsDir = env.LAB_SECRETS_DIR ?? "/etc/lab/secrets";
   const config: Config = {
     mode,
-    project: env.LAB_PROJECT ?? "ai-research-lab",
+    project: env.LAB_PROJECT ?? "pilotlight",
     environment: env.LAB_ENVIRONMENT ?? "lab",
     region: env.LAB_AWS_REGION ?? "us-west-2",
     version: env.LAB_RELEASE_VERSION ?? "dev",

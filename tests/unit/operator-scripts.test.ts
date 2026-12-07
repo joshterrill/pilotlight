@@ -18,7 +18,7 @@ function lab(config: Record<string, string> = {}) {
   mkdirSync(join(dir, ".lab"));
   for (const script of ["lib.sh", "preflight.sh", "tf.sh"]) cpSync(join(REPO, "scripts", script), join(dir, "scripts", script));
   const answers = {
-    project: "ai-research-lab", environment: "lab", aws_region: "us-west-2", aws_profile: "lab-admin", aws_account_id: "123456789012",
+    project: "pilotlight", environment: "lab", aws_region: "us-west-2", aws_profile: "lab-admin", aws_account_id: "123456789012",
     worker_instance_type: "r8i-flex.large", gpu_instance_type: "g7e.8xlarge", availability_zone: "us-west-2b",
     worker_ami_id: "ami-0aaaaaaaaaaaaaaaa", gpu_ami_id: "ami-0bbbbbbbbbbbbbbbb", worker_root_gib: "30", worker_data_gib: "250",
     gpu_root_gib: "100", gpu_model_gib: "1024", gpu_model_iops: "6000", gpu_model_throughput_mibps: "500", access_mode: "private", ...config,

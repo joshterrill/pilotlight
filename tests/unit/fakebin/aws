@@ -72,9 +72,9 @@ case "$args" in
     esac ;;
   *"ec2 describe-images"*) printf 'available\tx86_64\tebs\tfake-image\n' ;;
   *"ssm describe-parameters"*)
-    printf '%s\t' /ai-research-lab/lab/worker/operator-credential /ai-research-lab/lab/worker/control-client-cert /ai-research-lab/lab/worker/control-client-key \
-      /ai-research-lab/lab/worker/gateway-client-cert /ai-research-lab/lab/worker/gateway-client-key /ai-research-lab/lab/gpu/server-cert /ai-research-lab/lab/gpu/server-key \
-      /ai-research-lab/lab/shared/ca-cert; echo ;;
+    printf '%s\t' /pilotlight/lab/worker/operator-credential /pilotlight/lab/worker/control-client-cert /pilotlight/lab/worker/control-client-key \
+      /pilotlight/lab/worker/gateway-client-cert /pilotlight/lab/worker/gateway-client-key /pilotlight/lab/gpu/server-cert /pilotlight/lab/gpu/server-key \
+      /pilotlight/lab/shared/ca-cert; echo ;;
   *"ssm get-parameter"*"canonical/ubuntu"*) echo "ami-0aaaaaaaaaaaaaaaa" ;;
   *"ssm get-parameter"*"deeplearning"*) if [ "${FAKE_NO_GPU_AMI:-0}" = 1 ]; then echo "ParameterNotFound" >&2; exit 254; fi; echo "ami-0bbbbbbbbbbbbbbbb" ;;
   *"ssm get-parameter"*) echo "ParameterNotFound" >&2; exit 254 ;;
@@ -89,7 +89,7 @@ case "$args" in
     else state=${FAKE_EC2_STATE:-stopped}; fi
     if [ "$state" = missing ]; then echo "An error occurred (InvalidInstanceID.NotFound)" >&2; exit 254; fi
     printf '{"Reservations":[{"Instances":[{"InstanceId":"%s","State":{"Name":"%s"},"Tags":[{"Key":"Project","Value":"%s"},{"Key":"Environment","Value":"%s"},{"Key":"Role","Value":"%s"}]}]}]}\n' \
-      "${FAKE_INSTANCE_ID:-i-0aaaaaaaaaaaaaaaa}" "$state" "${FAKE_TAG_PROJECT:-ai-research-lab}" "${FAKE_TAG_ENV:-lab}" "${FAKE_TAG_ROLE:-worker}" ;;
+      "${FAKE_INSTANCE_ID:-i-0aaaaaaaaaaaaaaaa}" "$state" "${FAKE_TAG_PROJECT:-pilotlight}" "${FAKE_TAG_ENV:-lab}" "${FAKE_TAG_ROLE:-worker}" ;;
   *"ec2 start-instances"*)
     if [ -n "${FAKE_START_ERROR:-}" ]; then echo "An error occurred ($FAKE_START_ERROR) when calling the StartInstances operation" >&2; exit 254; fi
     echo '{"StartingInstances":[]}' ;;

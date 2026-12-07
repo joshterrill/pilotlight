@@ -32,7 +32,7 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisibil
 
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-        <p class="text-base font-semibold">AI Research Lab</p>
+        <p class="text-base font-semibold">Pilotlight</p>
 
         <div v-if="status.data.value" class="flex flex-wrap items-center gap-2">
           <StatePill label="GPU" :value="status.data.value.ec2_state" :tone="ec2Tone(status.data.value.ec2_state)" data-testid="header-ec2" />

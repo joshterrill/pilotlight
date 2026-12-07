@@ -52,7 +52,7 @@ describe("./start-worker.sh", () => {
     const run = start({
       FAKE_EC2_STATE: "running",
       FAKE_TF_OUTPUTS: JSON.stringify({
-        worker_instance_id: value(WORKER), aws_region: value("us-west-2"), aws_account_id: value("123456789012"), project: value("ai-research-lab"),
+        worker_instance_id: value(WORKER), aws_region: value("us-west-2"), aws_account_id: value("123456789012"), project: value("pilotlight"),
         environment: value("lab"), dashboard_url: value(""), dashboard_port_forward: value(forward),
       }),
     });

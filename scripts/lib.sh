@@ -56,7 +56,7 @@ confirm_cloud() {
   say "  account $LAB_ACCOUNT · region $AWS_REGION · environment $LAB_ENVIRONMENT · profile $AWS_PROFILE"
   local reply=""
   while [ -z "$reply" ]; do
-    printf 'Type "%s" and press Enter to continue (anything else cancels): ' "$LAB_ENVIRONMENT"
+    printf 'Type "%s" and press Enter to confirm: ' "$LAB_ENVIRONMENT"
     IFS= read -r reply || die "not confirmed; nothing was changed"
     [ -n "$reply" ] || say "  Nothing was typed. Enter alone does not confirm."
   done

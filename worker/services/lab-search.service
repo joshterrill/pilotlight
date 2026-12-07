@@ -1,5 +1,5 @@
 [Unit]
-Description=AI research lab: local SearXNG for agent web search
+Description=Pilotlight: local SearXNG for agent web search
 Requires=docker.service
 After=docker.service network-online.target
 

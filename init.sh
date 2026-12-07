@@ -736,7 +736,7 @@ stage_secrets() {
   fi
 }
 
-say "${BOLD}AI research lab setup${RESET}"
+say "${BOLD}Pilotlight setup${RESET}"
 note "Answers are saved in .lab/config.env. Press Enter to accept the value in [brackets]."
 if [ "$ONLY_STAGE" = capacity ]; then
   stage_capacity

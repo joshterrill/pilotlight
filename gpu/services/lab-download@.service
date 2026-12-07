@@ -1,5 +1,5 @@
 [Unit]
-Description=AI research lab: model download/delete job %i
+Description=Pilotlight: model download/delete job %i
 RequiresMountsFor=/srv/models
 After=network-online.target
 

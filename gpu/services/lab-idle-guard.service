@@ -1,5 +1,5 @@
 [Unit]
-Description=AI research lab: GPU idle guard (powers the instance off after the idle timeout)
+Description=Pilotlight: GPU idle guard (powers the instance off after the idle timeout)
 # No default dependencies: the guard must come up without the network, the supervisor or the worker.
 DefaultDependencies=no
 After=local-fs.target

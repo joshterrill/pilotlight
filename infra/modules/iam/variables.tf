@@ -15,7 +15,7 @@ variable "account_id" {
 }
 
 variable "parameter_prefix" {
-  description = "SSM Parameter Store prefix, e.g. /ai-research-lab/lab."
+  description = "SSM Parameter Store prefix, e.g. /pilotlight/lab."
   type        = string
 }
 
