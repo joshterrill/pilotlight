@@ -1,0 +1,20 @@
+[Unit]
+Description=AI research lab: model download/delete job %i
+RequiresMountsFor=/srv/models
+After=network-online.target
+
+[Service]
+Type=exec
+User=lab-downloader
+Group=lab-models
+LoadCredential=hf-token:/etc/lab/secrets/hf-token
+EnvironmentFile=/etc/lab/lab.env
+Environment=PYTHONPATH=/opt/lab/current/gpu PYTHONUNBUFFERED=1 HF_HOME=/srv/models/hf-cache TMPDIR=/srv/models/tmp HF_HUB_DISABLE_TELEMETRY=1
+ExecStart=/opt/lab/venv/bin/python -m supervisor.downloader %i
+Restart=no
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/models/hf-cache /srv/models/manifests /srv/models/tmp /srv/models/jobs

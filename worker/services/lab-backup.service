@@ -1,0 +1,8 @@
+[Unit]
+Description=AI research lab: back up databases and research records to S3
+RequiresMountsFor=/srv/lab
+
+[Service]
+Type=oneshot
+ExecStart=/opt/lab/current/scripts/backup.sh --on-host
+Nice=10

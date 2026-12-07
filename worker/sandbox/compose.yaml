@@ -1,0 +1,102 @@
+name: lab-sandbox
+
+x-hardening: &hardening
+  image: ${LAB_SANDBOX_IMAGE:?set LAB_SANDBOX_IMAGE to the locally built sandbox image}
+  user: "${LAB_SANDBOX_UID:-10001}:${LAB_SANDBOX_GID:-10001}"
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  init: true
+  stdin_open: true
+  tty: true
+  cpus: 1.5
+  mem_limit: 8g
+  memswap_limit: 8g
+  pids_limit: 512
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  sandbox:
+    <<: *hardening
+    # The host firewall limits this bridge to the gateway, local search and public HTTPS
+    # (policy/blocked-cidrs.txt is dropped in the kernel).
+    networks:
+      - lab-sandbox
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+      - /run:rw,nosuid,nodev,noexec,size=16m,mode=755
+    environment:
+      LAB_WORKSPACE: ${LAB_WORKSPACE:?set LAB_WORKSPACE}
+      LAB_WORKSPACE_DIR: ${LAB_DATA_ROOT:-/srv/lab}/workspaces/${LAB_WORKSPACE}
+      LAB_KNOWLEDGE_DIR: ${LAB_DATA_ROOT:-/srv/lab}/knowledge/${LAB_WORKSPACE}
+      LAB_CACHE_DIR: ${LAB_DATA_ROOT:-/srv/lab}/cache/${LAB_WORKSPACE}
+      # No value: passed through from the wrapper's environment at start.
+      LAB_INFERENCE_TOKEN:
+      LAB_SEARXNG_URL: http://${LAB_SANDBOX_GATEWAY_IP:-172.30.42.1}:8888
+      LAB_SEARCH_PROVIDER: ${LAB_SEARCH_PROVIDER:-searxng}
+      LAB_FETCH_ALLOW_HOSTS: ${LAB_FETCH_ALLOW_HOSTS:-}
+      LAB_TOOL_CLI: ${LAB_TOOL_CLI:-/opt/lab/worker/tools/cli.ts}
+      LAB_SANDBOX_ROOTLESS: ${LAB_SANDBOX_ROOTLESS:-0}
+      HOME: /home/agent
+      CARGO_BUILD_JOBS: "2"
+    volumes:
+      # Same path as on the host so artifact paths mean the same thing everywhere.
+      - type: bind
+        source: ${LAB_DATA_ROOT:-/srv/lab}/workspaces/${LAB_WORKSPACE}
+        target: ${LAB_DATA_ROOT:-/srv/lab}/workspaces/${LAB_WORKSPACE}
+      - type: bind
+        source: ${LAB_DATA_ROOT:-/srv/lab}/knowledge/${LAB_WORKSPACE}
+        target: ${LAB_DATA_ROOT:-/srv/lab}/knowledge/${LAB_WORKSPACE}
+      - type: bind
+        source: ${LAB_DATA_ROOT:-/srv/lab}/cache/${LAB_WORKSPACE}
+        target: ${LAB_DATA_ROOT:-/srv/lab}/cache/${LAB_WORKSPACE}
+      - type: bind
+        source: ${LAB_DATA_ROOT:-/srv/lab}/sessions/${LAB_WORKSPACE}
+        target: /home/agent
+      - type: bind
+        source: ${LAB_RELEASE_WORKER_DIR:-/opt/lab/current/worker}
+        target: /opt/lab/worker
+        read_only: true
+      # Session config at OpenCode's system level, which overrides project config, read-only: the agent
+      # cannot loosen its own permissions or provider policy. The host path MUST live outside every
+      # directory that is bound read-write above.
+      - type: bind
+        source: ${LAB_OPENCODE_CONFIG:-/run/lab/opencode/${LAB_WORKSPACE}.json}
+        target: /etc/opencode/opencode.json
+        read_only: true
+
+  sandbox-isolated:
+    <<: *hardening
+    network_mode: none
+    profiles:
+      - isolated
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+      - /run:rw,nosuid,nodev,noexec,size=16m,mode=755
+      - /home/agent:rw,nosuid,nodev,size=512m,mode=1777
+    environment:
+      LAB_WORKSPACE: ${LAB_WORKSPACE:?set LAB_WORKSPACE}
+      LAB_WORKSPACE_DIR: ${LAB_DATA_ROOT:-/srv/lab}/workspaces/${LAB_WORKSPACE}
+      LAB_SANDBOX_ROOTLESS: ${LAB_SANDBOX_ROOTLESS:-0}
+      HOME: /home/agent
+    volumes:
+      - type: bind
+        source: ${LAB_DATA_ROOT:-/srv/lab}/workspaces/${LAB_WORKSPACE}
+        target: ${LAB_DATA_ROOT:-/srv/lab}/workspaces/${LAB_WORKSPACE}
+
+networks:
+  lab-sandbox:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: lab-sbx0
+      com.docker.network.bridge.enable_icc: "false"
+    ipam:
+      config:
+        - subnet: ${LAB_SANDBOX_SUBNET:-172.30.42.0/24}
+          gateway: ${LAB_SANDBOX_GATEWAY_IP:-172.30.42.1}

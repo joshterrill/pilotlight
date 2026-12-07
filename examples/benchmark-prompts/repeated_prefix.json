@@ -1,0 +1,12 @@
+{
+  "id": "repeated_prefix",
+  "version": 1,
+  "description": "Identical system/tool prefix with varied suffixes; run cold then warm to measure real prefix-cache reuse.",
+  "max_tokens": 128,
+  "default_context_tokens": 4000,
+  "cases": [
+    {"messages": [{"role": "system", "content": "You are a release assistant. Follow the house style: short sentences, no marketing language, cite record numbers."}], "synthetic_context": {"kind": "records", "needle": "Record special: release 4.2 shipped on a Tuesday.", "question": "On which weekday did release 4.2 ship?"}, "expect_contains": "Tuesday"},
+    {"messages": [{"role": "system", "content": "You are a release assistant. Follow the house style: short sentences, no marketing language, cite record numbers."}], "synthetic_context": {"kind": "records", "needle": "Record special: release 4.2 shipped on a Tuesday.", "question": "Which release is mentioned in the special record?"}, "expect_contains": "4.2"},
+    {"messages": [{"role": "system", "content": "You are a release assistant. Follow the house style: short sentences, no marketing language, cite record numbers."}], "synthetic_context": {"kind": "records", "needle": "Record special: release 4.2 shipped on a Tuesday.", "question": "Summarise the special record in one sentence."}}
+  ]
+}

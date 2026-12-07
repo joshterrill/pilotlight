@@ -1,0 +1,257 @@
+{
+  "catalog_version": "1ea36abb1036",
+  "profiles": [
+    {
+      "id": "qwen-flash-primary",
+      "repo_id": "nvidia/Qwen3.8-Flash-Next-FP4-Local",
+      "revision": "b9ce18a6887e18c089fdea8509a33e63429a3300",
+      "engine": "vllm",
+      "image": "ghcr.io/local-inference-lab/vllm@sha256:745feb916ee816f5409fd58386114be4f22fbede7f9c0e0a7b8c4fe8dac0fb29",
+      "artifact_format": "safetensors",
+      "quantization": "modelopt_fp4_local",
+      "architecture": "Qwen4ExpForConditionalGeneration",
+      "purpose": "Default reasoning and coding model",
+      "license": "nvidia-open-model-agreement",
+      "enabled": false,
+      "blockers": [
+        "Offline load of a pinned snapshot through the image's PROFILE= entrypoint is undocumented (the model card passes the Hub repo ID); audit the entrypoint or switch runtime_profile to launch_mode: serve.",
+        "Not smoke-tested on g7e.8xlarge: context limit, tool calling, reasoning and resource use are unmeasured.",
+        "Engine image 'vllm-qwen38' is pinned but not verified on GPU hardware."
+      ],
+      "limits": {
+        "context_default": 32768,
+        "context_verified_max": null,
+        "output_default": 8192,
+        "concurrent_requests": 1
+      },
+      "capabilities": {
+        "tools": null,
+        "reasoning": null,
+        "images": null
+      },
+      "settings": {
+        "launch_mode": "entrypoint_profile",
+        "profile_name": "qwen38-flash-next",
+        "ipc_host": true,
+        "shm_size_gib": 32
+      },
+      "settings_schema_version": 1,
+      "resources": {
+        "min_gpu_vram_gib": null,
+        "min_host_ram_gib": null,
+        "model_disk_bytes": null
+      },
+      "docs_url": "https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local"
+    },
+    {
+      "id": "qwen-flash-sglang",
+      "repo_id": "nvidia/Qwen3.8-Flash-Next-NVFP4",
+      "revision": "fc694b54fb0174e0913e6adf86691ef85a4ead47",
+      "engine": "sglang",
+      "image": "docker.io/lmsysorg/sglang@sha256:9d2a843c706c74bc259c0d9abf360551eb2734e1e7d255ab012a6965f10480b6",
+      "artifact_format": "safetensors",
+      "quantization": "modelopt_nvfp4",
+      "architecture": "Qwen4ExpForConditionalGeneration",
+      "purpose": "Alternate engine for performance comparison",
+      "license": "nvidia-open-model-license",
+      "enabled": false,
+      "blockers": [
+        "SGLang launch flags for this export on a single RTX PRO 6000 could not be read from the cookbook's rendered deploy panel; verify them against the pinned cookbook commit.",
+        "Not smoke-tested on g7e.8xlarge.",
+        "Engine image 'sglang-qwen38' is pinned but not verified on GPU hardware."
+      ],
+      "limits": {
+        "context_default": 32768,
+        "context_verified_max": null,
+        "output_default": 8192,
+        "concurrent_requests": 1
+      },
+      "capabilities": {
+        "tools": null,
+        "reasoning": null,
+        "images": null
+      },
+      "settings": {
+        "mem_fraction_static": 0.94,
+        "moe_runner_backend": "flashinfer_cutlass",
+        "ple_offload_embedding": true,
+        "reasoning_parser": "auto",
+        "tool_call_parser": "auto",
+        "max_running_requests": 1,
+        "shm_size_gib": 32
+      },
+      "settings_schema_version": 1,
+      "resources": {
+        "min_gpu_vram_gib": null,
+        "min_host_ram_gib": 64,
+        "model_disk_bytes": null
+      },
+      "docs_url": "https://github.com/sgl-project/sglang/blob/main/docs/cookbook/autoregressive/Qwen/Qwen3.8-Flash-Next.mdx"
+    },
+    {
+      "id": "qwen-small-fast",
+      "repo_id": "Qwen/Qwen3.6-35B-A3B-FP8",
+      "revision": "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2",
+      "engine": "vllm",
+      "image": "docker.io/vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1",
+      "artifact_format": "safetensors",
+      "quantization": "fp8",
+      "architecture": null,
+      "purpose": "Smaller model for latency comparison",
+      "license": null,
+      "enabled": false,
+      "blockers": [
+        "Repository exists (revision pinned), but its file format, license and launch flags have not been reviewed.",
+        "Not smoke-tested on g7e.8xlarge.",
+        "Engine image 'vllm-upstream' is pinned but not verified on GPU hardware."
+      ],
+      "limits": {
+        "context_default": 32768,
+        "context_verified_max": null,
+        "output_default": 8192,
+        "concurrent_requests": 1
+      },
+      "capabilities": {
+        "tools": null,
+        "reasoning": null,
+        "images": null
+      },
+      "settings": {
+        "launch_mode": "serve",
+        "max_model_len": 32768,
+        "max_num_seqs": 1,
+        "enable_prefix_caching": true
+      },
+      "settings_schema_version": 1,
+      "resources": {
+        "min_gpu_vram_gib": null,
+        "min_host_ram_gib": null,
+        "model_disk_bytes": null
+      },
+      "docs_url": null
+    },
+    {
+      "id": "qwen-coder-next",
+      "repo_id": "Qwen/Qwen3-Coder-Next",
+      "revision": "a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb",
+      "engine": "vllm",
+      "image": "docker.io/vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1",
+      "artifact_format": "safetensors",
+      "quantization": null,
+      "architecture": null,
+      "purpose": "Coding baseline",
+      "license": null,
+      "enabled": false,
+      "blockers": [
+        "A quantized export that fits one 96 GB GPU has not been selected or verified.",
+        "Not smoke-tested on g7e.8xlarge.",
+        "Engine image 'vllm-upstream' is pinned but not verified on GPU hardware."
+      ],
+      "limits": {
+        "context_default": 32768,
+        "context_verified_max": null,
+        "output_default": 8192,
+        "concurrent_requests": 1
+      },
+      "capabilities": {
+        "tools": null,
+        "reasoning": null,
+        "images": null
+      },
+      "settings": {
+        "launch_mode": "serve",
+        "max_model_len": 32768,
+        "max_num_seqs": 1,
+        "enable_prefix_caching": true
+      },
+      "settings_schema_version": 1,
+      "resources": {
+        "min_gpu_vram_gib": null,
+        "min_host_ram_gib": null,
+        "model_disk_bytes": null
+      },
+      "docs_url": null
+    },
+    {
+      "id": "gguf-baseline",
+      "repo_id": null,
+      "revision": null,
+      "engine": "llamacpp",
+      "image": "ghcr.io/ggml-org/llama.cpp@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41",
+      "artifact_format": "gguf",
+      "quantization": null,
+      "architecture": null,
+      "purpose": "Portable GGUF baseline",
+      "license": null,
+      "enabled": false,
+      "blockers": [
+        "Operator must choose a GGUF repository and file (set repo_id here and model_file in the runtime profile).",
+        "llama.cpp CUDA build not verified on Blackwell.",
+        "No model repository selected.",
+        "Engine image 'llamacpp-cuda' is pinned but not verified on GPU hardware."
+      ],
+      "limits": {
+        "context_default": 32768,
+        "context_verified_max": null,
+        "output_default": 8192,
+        "concurrent_requests": 1
+      },
+      "capabilities": {
+        "tools": null,
+        "reasoning": null,
+        "images": null
+      },
+      "settings": {
+        "context_size": 32768,
+        "gpu_layers": 999,
+        "parallel": 1
+      },
+      "settings_schema_version": 1,
+      "resources": {
+        "min_gpu_vram_gib": null,
+        "min_host_ram_gib": null,
+        "model_disk_bytes": null
+      },
+      "docs_url": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "id": "deepseek-offload-research",
+      "repo_id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "revision": null,
+      "engine": "vllm",
+      "image": null,
+      "artifact_format": "safetensors",
+      "quantization": null,
+      "architecture": null,
+      "purpose": "Study only (CPU/GPU offload research); never a default",
+      "license": null,
+      "enabled": false,
+      "blockers": [
+        "No supported open runtime for this checkpoint in this lab.",
+        "Original checkpoint needs far more host RAM than the 256 GiB on g7e.8xlarge; download is disabled.",
+        "Model revision for deepseek-ai/DeepSeek-V4.1-Flash-1017 is not pinned in config/versions.lock.yaml.",
+        "No engine image selected.",
+        "No runtime profile defined."
+      ],
+      "limits": {
+        "context_default": 32768,
+        "context_verified_max": null,
+        "output_default": 8192,
+        "concurrent_requests": 1
+      },
+      "capabilities": {
+        "tools": null,
+        "reasoning": null,
+        "images": null
+      },
+      "settings": {},
+      "settings_schema_version": 0,
+      "resources": {
+        "min_gpu_vram_gib": null,
+        "min_host_ram_gib": null,
+        "model_disk_bytes": null
+      },
+      "docs_url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "code": "admission_closed",
+  "message": "GPU is not accepting work (manual_stop).",
+  "pre_admission": true,
+  "retryable": true
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=AI research lab: power off the worker (dashboard "Shut down worker")
+# No [Install] section: started only by lab-control, through the polkit rule in 50-lab.rules.
+
+[Service]
+Type=oneshot
+# A short pause so the HTTP 202 that requested this has reached the browser.
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/systemctl poweroff

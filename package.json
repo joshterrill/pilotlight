@@ -1,0 +1,23 @@
+{
+  "name": "ai-research-lab",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "worker/tools"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@lab/contracts": "workspace:*",
+    "@lab/control-plane": "workspace:*",
+    "@lab/db": "workspace:*",
+    "@lab/inference-gateway": "workspace:*",
+    "@lab/observability": "workspace:*",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

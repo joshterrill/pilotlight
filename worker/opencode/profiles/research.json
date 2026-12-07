@@ -1,0 +1,10 @@
+{
+  "id": "research",
+  "kind": "task",
+  "description": "Bounded research: web search and fetch, PDFs, memory. Medium reasoning.",
+  "reasoning": "medium",
+  "output_tokens_max": 8192,
+  "tool_groups": ["search", "fetch", "pdf", "memory", "artifact"],
+  "browser": true,
+  "budget": { "max_tool_calls": 40, "max_generated_tokens": 64000, "max_active_minutes": 45 }
+}

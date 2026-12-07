@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# FAKE aws CLI for tests. Records every invocation and answers from canned data; never contacts AWS.
+set -euo pipefail
+log="${FAKE_AWS_LOG:?}"
+printf '%s\n' "$*" >>"$log"
+args="$*"
+region=$(printf '%s' "$args" | sed -n 's/.*--region \([a-z0-9-]*\).*/\1/p')
+region=${region:-${AWS_REGION:-us-west-2}}
+GPU_TYPES="g7e.8xlarge g7e.4xlarge g7e.12xlarge g6e.12xlarge g5.xlarge p5.48xlarge"
+# Canned world: zone letters where a type is offered. us-west-2a has only the worker and smaller GPU types;
+# eu-west-1 lacks the default GPU type; ap-south-1 offers it but the account has no quota there.
+zones() {
+  case "$1:$2" in
+    us-west-2:r8i-flex.large) echo "a b c" ;;
+    us-west-2:g7e.8xlarge) echo "${FAKE_GPU_ZONES-b c}" ;;
+    us-west-2:g7e.4xlarge) echo "a b c" ;;
+    us-west-2:g7e.12xlarge) echo "c" ;;
+    us-west-2:g6e.12xlarge) echo "a b" ;;
+    us-west-2:g5.xlarge) echo "a b c" ;;
+    us-west-2:p5.48xlarge) echo "a" ;;
+    us-east-1:r8i-flex.large) echo "a b" ;;
+    us-east-1:g7e.8xlarge) echo "b" ;;
+    eu-west-1:r8i-flex.large) echo "a" ;;
+    ap-south-1:r8i-flex.large | ap-south-1:g7e.8xlarge) echo "a" ;;
+  esac
+}
+# vCPUs, GPU count, GPU name, total GPU memory in MiB
+spec() {
+  case "$1" in
+    r8i-flex.large) printf '2\t0\t-\t0\n' ;;
+    g7e.8xlarge) printf '32\t1\tRTX PRO 6000\t98304\n' ;;
+    g7e.4xlarge) printf '16\t1\tRTX PRO 6000\t98304\n' ;;
+    g7e.12xlarge) printf '48\t2\tRTX PRO 6000\t196608\n' ;;
+    g6e.12xlarge) printf '48\t4\tL40S\t183296\n' ;;
+    g5.xlarge) printf '4\t1\tA10G\t24576\n' ;;
+    p5.48xlarge) printf '192\t8\tH100\t655360\n' ;;
+  esac
+}
+case "$args" in
+  "--version") echo "aws-cli/2.28.18 Python/3.13 fake" ;;
+  "configure list-profiles") printf '%s\n' ${FAKE_AWS_PROFILES:-default lab-admin} ;;
+  *"sts get-caller-identity"*)
+    if [ "${FAKE_AWS_EXPIRED:-0}" = 1 ]; then echo "Error loading SSO Token: Token for lab-admin does not exist" >&2; exit 255; fi
+    if [[ "$args" == *"--query Account"* ]]; then echo "${FAKE_AWS_ACCOUNT:-123456789012}"
+    elif [[ "$args" == *"--query Arn"* ]]; then echo "arn:aws:sts::${FAKE_AWS_ACCOUNT:-123456789012}:assumed-role/Admin/op"
+    else echo "{\"Account\":\"${FAKE_AWS_ACCOUNT:-123456789012}\",\"Arn\":\"arn:aws:sts::${FAKE_AWS_ACCOUNT:-123456789012}:assumed-role/Admin/op\"}"; fi ;;
+  *"ec2 describe-regions"*) printf 'us-west-2\tus-east-1\teu-west-1\tap-south-1\n' ;;
+  *"ec2 describe-instance-type-offerings"*)
+    wanted=$(printf '%s' "$args" | sed -n 's/.*Name=instance-type,Values=\([^ ]*\).*/\1/p')
+    if [[ "$wanted" == *"*"* ]]; then
+      for type in $GPU_TYPES; do for letter in $(zones "$region" "$type"); do printf '%s\t%s%s\n' "$type" "$region" "$letter"; done; done
+    elif [[ "$args" == *"length(InstanceTypeOfferings)"* ]]; then
+      location=$(printf '%s' "$args" | sed -n 's/.*Name=location,Values=\([^ ]*\).*/\1/p')
+      count=0; for letter in $(zones "$region" "$wanted"); do [ "$region$letter" = "$location" ] && count=1; done; echo "$count"
+    else
+      for letter in $(zones "$region" "$wanted"); do printf '%s%s\n' "$region" "$letter"; done
+    fi ;;
+  *"ec2 describe-instance-types"*)
+    wanted=$(printf '%s' "$args" | sed -n 's/.*--instance-types \([^ ]*\).*/\1/p')
+    if [ -n "$wanted" ]; then
+      if [ -z "$(zones "$region" "$wanted")" ]; then echo "An error occurred (InvalidInstanceType)" >&2; exit 254; fi
+      spec "$wanted" | cut -f1
+    else
+      for type in $GPU_TYPES; do [ -z "$(zones "$region" "$type")" ] || printf '%s\t%s\n' "$type" "$(spec "$type")"; done
+    fi ;;
+  *"service-quotas get-service-quota"*)
+    case "$region:$args" in
+      us-west-2:*L-DB2E81BA*) echo "${FAKE_G_QUOTA:-56}.0" ;;
+      us-east-1:*L-DB2E81BA*) echo "64.0" ;;
+      *L-1216C47A*) echo "256.0" ;;
+      *) echo "0.0" ;;
+    esac ;;
+  *"ec2 describe-images"*) printf 'available\tx86_64\tebs\tfake-image\n' ;;
+  *"ssm describe-parameters"*)
+    printf '%s\t' /ai-research-lab/lab/worker/operator-credential /ai-research-lab/lab/worker/control-client-cert /ai-research-lab/lab/worker/control-client-key \
+      /ai-research-lab/lab/worker/gateway-client-cert /ai-research-lab/lab/worker/gateway-client-key /ai-research-lab/lab/gpu/server-cert /ai-research-lab/lab/gpu/server-key \
+      /ai-research-lab/lab/shared/ca-cert; echo ;;
+  *"ssm get-parameter"*"canonical/ubuntu"*) echo "ami-0aaaaaaaaaaaaaaaa" ;;
+  *"ssm get-parameter"*"deeplearning"*) if [ "${FAKE_NO_GPU_AMI:-0}" = 1 ]; then echo "ParameterNotFound" >&2; exit 254; fi; echo "ami-0bbbbbbbbbbbbbbbb" ;;
+  *"ssm get-parameter"*) echo "ParameterNotFound" >&2; exit 254 ;;
+  *"ssm put-parameter"*)
+    file=$(printf '%s' "$args" | sed -n 's/.*--cli-input-json file:\/\/\([^ ]*\).*/\1/p')
+    [ -n "$file" ] && [ -f "$file" ] && { printf 'PUT %s mode=%s\n' "$(jq -c '{Name,Type}' "$file")" "$(stat -f %Lp "$file" 2>/dev/null || stat -c %a "$file")" >>"$log.puts"; jq -r .Value "$file" >>"$log.values"; }
+    echo '{"Version":1}' ;;
+  *"ec2 describe-instances"*)
+    if [ -n "${FAKE_EC2_STATES:-}" ]; then
+      # A file with one state per line; each call consumes a line (the last one repeats).
+      state=$(head -1 "$FAKE_EC2_STATES"); if [ "$(wc -l <"$FAKE_EC2_STATES")" -gt 1 ]; then tail -n +2 "$FAKE_EC2_STATES" >"$FAKE_EC2_STATES.tmp" && mv "$FAKE_EC2_STATES.tmp" "$FAKE_EC2_STATES"; fi
+    else state=${FAKE_EC2_STATE:-stopped}; fi
+    if [ "$state" = missing ]; then echo "An error occurred (InvalidInstanceID.NotFound)" >&2; exit 254; fi
+    printf '{"Reservations":[{"Instances":[{"InstanceId":"%s","State":{"Name":"%s"},"Tags":[{"Key":"Project","Value":"%s"},{"Key":"Environment","Value":"%s"},{"Key":"Role","Value":"%s"}]}]}]}\n' \
+      "${FAKE_INSTANCE_ID:-i-0aaaaaaaaaaaaaaaa}" "$state" "${FAKE_TAG_PROJECT:-ai-research-lab}" "${FAKE_TAG_ENV:-lab}" "${FAKE_TAG_ROLE:-worker}" ;;
+  *"ec2 start-instances"*)
+    if [ -n "${FAKE_START_ERROR:-}" ]; then echo "An error occurred ($FAKE_START_ERROR) when calling the StartInstances operation" >&2; exit 254; fi
+    echo '{"StartingInstances":[]}' ;;
+  *"ec2 wait instance-running"*|*"ec2 wait instance-status-ok"*|*"ec2 wait instance-stopped"*)
+    if [ "${FAKE_WAIT_FAIL:-0}" = 1 ]; then echo "Waiter InstanceStatusOk failed: Max attempts exceeded" >&2; exit 255; fi ;;
+  *"ssm describe-instance-information"*) echo "${FAKE_SSM_PING:-Online}" ;;
+  *) echo "{}" ;;
+esac

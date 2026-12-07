@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-06T20:00:00Z",
+  "error": null,
+  "finished_at": "2026-12-06T20:00:00Z",
+  "job_id": "9da2b060-e7a1-43f1-8ddb-55f88a71de6d",
+  "params": {
+    "artifact_format": "safetensors",
+    "files": null,
+    "repo_id": "org/new-model",
+    "revision": "cccccccccccccccccccccccccccccccccccccccc"
+  },
+  "progress": {
+    "bytes_done": 100.0,
+    "bytes_per_second": null,
+    "bytes_total": 100.0,
+    "eta_seconds": null,
+    "phase": "verifying"
+  },
+  "result": {
+    "inventory_id": "inv-cccccc"
+  },
+  "state": "succeeded",
+  "type": "download"
+}

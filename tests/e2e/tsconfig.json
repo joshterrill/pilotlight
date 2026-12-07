@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["bun"],
+    // @playwright/test is installed in apps/dashboard (this folder is not a workspace package).
+    // Order matters: tsc uses the first entry (types); Playwright's own resolver uses the last existing
+    // entry (the ESM runtime). Making tests/e2e a workspace package would remove the need for this.
+    "paths": {
+      "@playwright/test": [
+        "../../apps/dashboard/node_modules/@playwright/test/index.d.ts",
+        "../../apps/dashboard/node_modules/@playwright/test/index.mjs"
+      ]
+    }
+  },
+  "include": ["**/*.ts"]
+}

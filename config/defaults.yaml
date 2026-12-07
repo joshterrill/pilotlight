@@ -1,0 +1,39 @@
+# Reference only: changing a number here does not change a deployment. Infrastructure defaults live in
+# infra/environments/lab/variables.tf, and a running host uses /etc/lab/lab.env.
+lifecycle:
+  gpu_idle_seconds: 900
+  guard_tick_seconds: 5
+  lease_heartbeat_grace_seconds: 30
+  keep_alive_max_seconds: 3600
+  wake_deadline_seconds: 1200
+  model_load_seconds: 1200
+  max_request_seconds: 3600
+  download_stall_seconds: 900
+  download_overall_seconds: 43200
+gateway:
+  queue_cap: 8
+  per_workspace_concurrency: 1
+  max_body_bytes: 8388608
+worker:
+  reconcile_seconds: 20
+  sample_seconds: 5
+  stale_after_seconds: 60
+dashboard:
+  refresh_seconds: [5, 15, 30, 60]
+  default_refresh_seconds: 15
+retention:
+  metrics_raw_days: 7
+  metrics_rollup_days: 30
+  audit_days: 90
+models:
+  disk_reserve: "max(30 GiB, 10% of the model volume)"
+  context_default_tokens: 32768
+  output_default_tokens: 8192
+agent_task_budget:
+  tool_calls: 40
+  generated_tokens: 64000
+  active_minutes: 45
+tool_output:
+  max_result_bytes: 12288          # ~3K tokens; larger output becomes an artifact with a retrieval handle
+benchmarks:
+  target_tokens_per_second: 100

@@ -1,0 +1,18 @@
+{
+  "name": "@lab/control-plane",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:mock": "LAB_MODE=mock bun run src/main.ts",
+    "build": "bun build --compile --target=bun-linux-x64 --outfile ../../dist/bin/lab-control src/main.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ec2": "3.1185.0",
+    "@elysiajs/openapi": "1.4.17",
+    "@lab/contracts": "workspace:*",
+    "@lab/db": "workspace:*",
+    "@lab/observability": "workspace:*",
+    "elysia": "1.4.32"
+  }
+}

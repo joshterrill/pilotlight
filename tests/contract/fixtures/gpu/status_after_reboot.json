@@ -1,0 +1,35 @@
+{
+  "admission_closed": false,
+  "boot_id": "boot-2",
+  "drain_reason": null,
+  "draining": false,
+  "guard_healthy": false,
+  "idle": {
+    "idle_for_seconds": null,
+    "last_work_ended_at": "2026-12-06T20:00:00Z",
+    "reason": "idle",
+    "remaining_seconds": null,
+    "timeout_seconds": 900
+  },
+  "jobs": [],
+  "keep_alive": null,
+  "last_model_error": {
+    "at": "2026-12-06T20:00:05Z",
+    "code": "load_timeout",
+    "message": "Engine was not healthy after 1s."
+  },
+  "leases": {
+    "active": 0,
+    "by_kind": {}
+  },
+  "loaded_model": null,
+  "model_state": "failed",
+  "previous_shutdown": {
+    "at": "2026-12-06T20:00:05Z",
+    "boot_id": "boot-1",
+    "reason": "manual_stop"
+  },
+  "sequence": 9,
+  "service_state": "ready",
+  "uptime_seconds": 0.0
+}

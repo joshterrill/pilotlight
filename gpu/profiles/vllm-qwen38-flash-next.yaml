@@ -1,0 +1,11 @@
+# Source: model card recipe "RTX PRO 6000 Blackwell" (simplified run), read 2026-12-06 at card commit
+# b9ce18a6887e18c089fdea8509a33e63429a3300. The image selects its own flags from PROFILE; this lab passes
+# only PROFILE and PORT. Deviations from the card: bridge network with a loopback-only published port instead
+# of --network host, and no container restart policy (the supervisor owns the engine lifecycle).
+engine: vllm
+schema_version: 1
+settings:
+  launch_mode: entrypoint_profile
+  profile_name: qwen38-flash-next
+  ipc_host: true
+  shm_size_gib: 32

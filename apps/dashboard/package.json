@@ -1,0 +1,32 @@
+{
+  "name": "@lab/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "bun test src",
+    "e2e": "playwright test -c ../../tests/e2e/playwright.config.ts",
+    "e2e:list": "playwright test -c ../../tests/e2e/playwright.config.ts --list"
+  },
+  "dependencies": {
+    "@lab/contracts": "workspace:*",
+    "uplot": "1.6.32",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@sinclair/typebox": "0.34.52",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "happy-dom": "21.0.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vue-tsc": "3.4.0"
+  }
+}

@@ -1,0 +1,41 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment that holds AWS_RELEASE_ROLE_ARN, AWS_REGION and RELEASE_BUCKET
+        required: true
+        default: lab
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: astral-sh/setup-uv@v6
+      - run: bun install --frozen-lockfile
+      - run: make test
+      - run: scripts/build-release.sh
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload (content-addressed, immutable)
+        env:
+          BUCKET: ${{ vars.RELEASE_BUCKET }}
+        run: |
+          sha=$(cat dist/lab-release.tar.gz.sha256)
+          aws s3 cp --only-show-errors dist/lab-release.tar.gz "s3://$BUCKET/releases/$sha/lab-release.tar.gz"
+          {
+            echo "release_key     = \"releases/$sha/lab-release.tar.gz\""
+            echo "release_sha256  = \"$sha\""
+            echo "release_version = \"$(cat dist/lab-release.version)\""
+          } >> "$GITHUB_STEP_SUMMARY"

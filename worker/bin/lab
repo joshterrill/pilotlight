@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# `lab` — the operator's CLI on the worker. It talks to the same management API as the dashboard, over the
+# admin Unix socket (members of group lab-operator and root only). It holds no lifecycle logic of its own.
+#
+#   lab status
+#   lab gpu start [--model PROFILE] [--wait]      (starts paid compute)
+#   lab gpu stop [--force]
+#   lab model list | search QUERY | plan REPO [REVISION] | download PLAN_ID [--accept-license]
+#   lab model load PROFILE | unload | status
+#   lab jobs [JOB_ID]            lab logs SERVICE
+#   lab workspace list | create NAME                         (create: run with sudo)
+#   lab opencode --workspace NAME [--profile sandbox|trusted] [--model PROFILE] [--task fast|research|deep]   (sudo)
+#   lab task continue NAME       approve more budget for a workspace's current task
+#   lab sandbox build            build the agent sandbox image from the pinned versions   (sudo)
+set -Eeuo pipefail
+
+SOCKET=${LAB_ADMIN_SOCKET:-/run/lab/admin/admin.sock}
+RELEASE=${LAB_RELEASE_ROOT:-/opt/lab/current}
+DATA=${LAB_DATA_DIR:-/srv/lab}
+API=http://localhost/api/v1
+
+die() { printf 'lab: %s\n' "$*" >&2; exit 1; }
+need_root() { [ "$(id -u)" -eq 0 ] || die "this command needs root: sudo lab $*"; }
+valid_name() { case "$1" in *[!a-z0-9-]* | "" | -*) die "invalid name '$1' (lowercase letters, digits, hyphens)" ;; esac; }
+
+api() {
+  local method=$1 path=$2 body=${3:-} out status
+  [ -S "$SOCKET" ] || die "the control plane socket $SOCKET is not there (is lab-control running? are you in group lab-operator?)"
+  out=$(mktemp)
+  if [ "$method" = GET ]; then
+    status=$(curl --silent --show-error --unix-socket "$SOCKET" --output "$out" --write-out '%{http_code}' "$API$path")
+  else
+    status=$(curl --silent --show-error --unix-socket "$SOCKET" --output "$out" --write-out '%{http_code}' --request "$method" \
+      --header 'content-type: application/json' --header "idempotency-key: cli-$(cat /proc/sys/kernel/random/uuid)" --data "${body:-{\}}" "$API$path")
+  fi
+  if [ "$status" -ge 300 ]; then
+    printf 'lab: %s (%s)\n' "$(jq -r '.message // "request failed"' "$out" 2>/dev/null)" "$(jq -r '.code // "http '"$status"'"' "$out" 2>/dev/null)" >&2
+    rm -f "$out"
+    return 1
+  fi
+  cat "$out"
+  rm -f "$out"
+}
+
+wait_job() {
+  local id=$1 state
+  while :; do
+    state=$(api GET "/jobs/$id" | jq -r .state)
+    case "$state" in queued | running | cancel_requested) sleep 3 ;; *) break ;; esac
+  done
+  api GET "/jobs/$id" | jq -r '"job \(.job_id) \(.type): \(.state)" + (if .error then " — \(.error.message)" else "" end)'
+  [ "$state" = succeeded ]
+}
+
+command=${1:-status}
+[ $# -eq 0 ] || shift
+case "$command" in
+  status)
+    api GET /status | jq -r '
+      "GPU instance:  \(.ec2_state)   supervisor: \(.service_state)   model: \(.model_state)",
+      "Loaded model:  \(.loaded_model.profile_id // "none")   desired: \(.desired_model.profile_id // "none")",
+      "Idle shutdown: \(.idle.reason)" + (if .idle.remaining_seconds != null then " — stops itself in \(.idle.remaining_seconds | floor)s" else "" end),
+      "Work:          \(.active_requests) active, \(.queued_requests) queued, \(.active_jobs | length) job(s)",
+      (if .wake then "Wake:          \(.wake.phase)" + (if .wake.error then " — \(.wake.error.message)" else "" end) else empty end),
+      (.alerts[] | "ALERT [\(.severity)] \(.message)")'
+    ;;
+
+  gpu)
+    case "${1:-}" in
+      start)
+        shift
+        body='{"confirm_cost": true}'
+        wait=0
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            --model) valid_name "${2:-}"; body=$(jq -n --arg profile "$2" '{confirm_cost: true, preload_profile_id: $profile}'); shift ;;
+            --wait) wait=1 ;;
+            *) die "unknown option $1" ;;
+          esac
+          shift
+        done
+        echo "Starting the GPU: compute is billed until it stops itself after 15 idle minutes."
+        job=$(api POST /gpu/start "$body" | jq -r .job_id)
+        if [ "$wait" -eq 1 ]; then wait_job "$job"; else echo "job $job accepted (lab jobs $job)"; fi
+        ;;
+      stop)
+        if [ "${2:-}" = --force ]; then body='{"force": true, "confirm": "FORCE-STOP-GPU"}'; echo "Force stop: in-flight work is cancelled."; else body='{}'; fi
+        wait_job "$(api POST /gpu/stop "$body" | jq -r .job_id)"
+        ;;
+      *) die "usage: lab gpu start [--model PROFILE] [--wait] | stop [--force]" ;;
+    esac
+    ;;
+
+  model)
+    case "${1:-list}" in
+      list | status)
+        api GET /models/catalog | jq -r '.profiles[] | "\(.id)\t\(if .enabled then "loadable" else "blocked" end)\t\(.repo_id // "-")\t\(.blockers[0] // "")"' | column -t -s "$(printf '\t')"
+        echo
+        api GET /models/inventory | jq -r '"On disk (as of \(.observed_at // "never"), stale=\(.stale)):", (.items[] | "  \(.repo_id)@\(.revision[0:12])  \(.state)  loaded=\(.loaded) desired=\(.desired)")'
+        ;;
+      search) [ -n "${2:-}" ] || die "usage: lab model search QUERY"; api GET "/models/search?q=$(jq -rn --arg q "$2" '$q|@uri')" | jq -r '.items[] | "\(.repo_id)\t\(.license // "?")\t\(.formats | join(","))"' | column -t -s "$(printf '\t')" ;;
+      plan)
+        [ -n "${2:-}" ] || die "usage: lab model plan REPO [REVISION]"
+        api POST /models/plan "$(jq -n --arg repo "$2" --arg revision "${3:-main}" '{repo_id: $repo, revision: $revision}')" | jq -r '
+          "plan \(.plan_id)", "  \(.repo_id) @ \(.resolved_revision)   license: \(.license // "unknown")   gated: \(.gated)",
+          "  files: \(.files.count), \(.files.total_bytes // "?") bytes   fits on disk: \(.disk.fits // "unknown")",
+          "  download supported: \(.download_supported)   load supported: \(.load_supported)   starts the GPU: \(.will_wake_gpu)",
+          (.blockers[] | "  blocker: \(.)"), (.warnings[] | "  note: \(.)")'
+        ;;
+      download)
+        [ -n "${2:-}" ] || die "usage: lab model download PLAN_ID [--accept-license]"
+        accept=false; [ "${3:-}" != --accept-license ] || accept=true
+        echo "Downloading on the GPU: this starts it if it is stopped (billed while it runs)."
+        wait_job "$(api POST /models/download "$(jq -n --arg plan "$2" --argjson accept "$accept" '{plan_id: $plan, accept_license: $accept, confirm_wake: true}')" | jq -r .job_id)"
+        ;;
+      load) valid_name "${2:-}"; wait_job "$(api POST /models/load "$(jq -n --arg profile "$2" '{profile_id: $profile, confirm_wake: true}')" | jq -r .job_id)" ;;
+      unload) wait_job "$(api POST /models/unload '{}' | jq -r .job_id)" ;;
+      *) die "usage: lab model list|search|plan|download|load|unload|status" ;;
+    esac
+    ;;
+
+  jobs) if [ -n "${1:-}" ]; then api GET "/jobs/$1" | jq .; else api GET "/jobs?limit=20" | jq -r '.items[] | "\(.created_at)  \(.job_id)  \(.type)  \(.state)"'; fi ;;
+  logs) [ -n "${1:-}" ] || die "usage: lab logs control|gateway|search|backup|supervisor|idle-guard|engine|firstboot"; api GET "/logs?service=$1&limit=200" | jq -r '"(\(.source))", (.lines[] | "\(.at // "-") \(.level) \(.message)")' ;;
+
+  workspace)
+    case "${1:-list}" in
+      list) api GET /workspaces | jq -r '.items[] | "\(.name)\t\(.session_state // "none")\t\(.resume_command)"' | column -t -s "$(printf '\t')" ;;
+      create)
+        need_root workspace create NAME
+        name=${2:-}; valid_name "$name"
+        created=$(api POST /workspaces "$(jq -n --arg name "$name" '{name: $name}')")
+        for dir in repo artifacts papers experiments findings checkpoints .lab; do install -d -o lab-agent -g lab-agent -m 0750 "$DATA/workspaces/$name/$dir"; done
+        install -d -o lab-agent -g lab-agent -m 0750 "$DATA/knowledge/$name" "$DATA/cache/$name" "$DATA/sessions/$name"
+        # The API returns the inference token only once, at creation.
+        (umask 077 && printf '%s' "$created" | jq -r .gateway_token >"$DATA/workspaces/$name/.lab/gateway.token")
+        chown lab-agent:lab-agent "$DATA/workspaces/$name/.lab/gateway.token"
+        echo "workspace $name created. Start a session with: sudo lab opencode --workspace $name"
+        ;;
+      *) die "usage: lab workspace list | create NAME" ;;
+    esac
+    ;;
+
+  task)
+    [ "${1:-}" = continue ] && [ -n "${2:-}" ] || die "usage: lab task continue WORKSPACE"
+    valid_name "$2"
+    api PUT "/workspaces/$2/session" '{"state": "active", "new_task": true}' >/dev/null
+    echo "task budget reset for $2"
+    ;;
+
+  opencode)
+    need_root opencode --workspace NAME
+    workspace="" permission=sandbox task=research model=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --workspace) workspace=${2:-}; shift ;;
+        --profile) permission=${2:-}; shift ;;
+        --task) task=${2:-}; shift ;;
+        --model) model=${2:-}; shift ;;
+        *) die "unknown option $1" ;;
+      esac
+      shift
+    done
+    valid_name "$workspace"
+    case "$permission" in sandbox | trusted) ;; *) die "--profile must be sandbox or trusted" ;; esac
+    case "$task" in fast | research | deep) ;; *) die "--task must be fast, research or deep" ;; esac
+    [ -d "$DATA/workspaces/$workspace/repo" ] || die "no such workspace (sudo lab workspace create $workspace)"
+    command -v bun >/dev/null 2>&1 || die "bun is not installed on this host; pin it in config/versions.lock.yaml and re-provision"
+
+    # Resolved from the worker's records without contacting or starting the GPU, and pinned: if the lab's model
+    # changes later, this session gets a clear error instead of a different model.
+    status=$(api GET /status)
+    profile=${model:-$(printf '%s' "$status" | jq -r '.desired_model.profile_id // empty')}
+    [ -n "$profile" ] || die "no model has been loaded yet: lab model load PROFILE"
+    valid_name "$profile"
+    entry=$(api GET /models/catalog | jq --arg id "$profile" '.profiles[] | select(.id == $id)')
+    [ -n "$entry" ] || die "unknown model profile '$profile'"
+    loaded=$(printf '%s' "$status" | jq --arg id "$profile" 'if .loaded_model.profile_id == $id then .loaded_model else null end')
+    # Inside the sandbox the gateway is the bridge address and the tools are mounted at /opt/lab/worker.
+    if [ "$permission" = trusted ]; then gateway=http://127.0.0.1:8787/v1; tools="$RELEASE/worker/tools"
+    else gateway=http://172.30.42.1:8787/v1; tools=/opt/lab/worker/tools; fi
+    config=/run/lab/opencode/$workspace.json
+    jq -n --arg workspace "$workspace" --arg permission "$permission" --arg task "$task" --arg gateway "$gateway" --arg tools "$tools" \
+      --argjson entry "$entry" --argjson loaded "$loaded" '{
+        workspace: $workspace, permissionProfile: $permission, taskProfile: $task, gatewayBaseUrl: $gateway, toolsDir: $tools,
+        mcpCommand: ["bun", ($tools + "/mcp-server.js")],
+        model: { profile_id: $entry.id, name: ($entry.repo_id // $entry.id),
+          context_limit_tokens: ($loaded.context_limit_tokens // $entry.limits.context_default),
+          output_limit_tokens: ($loaded.output_limit_tokens // $entry.limits.output_default),
+          capabilities: ($loaded.capabilities // $entry.capabilities) } }' \
+      | bun "$RELEASE/worker/opencode/generate-config.js" >"$config.new"
+    chmod 0644 "$config.new" && mv "$config.new" "$config" # root-owned: the agent can read it, not change it
+
+    api PUT "/workspaces/$workspace/session" "$(jq -n --arg profile "$profile" '{state: "active", pinned_profile_id: $profile, new_task: true}')" >/dev/null
+    trap 'api PUT "/workspaces/$workspace/session" "{\"state\": \"detached\"}" >/dev/null 2>&1 || true' EXIT
+    echo "Session for workspace $workspace on model $profile ($permission profile, $task budget). Detach with Ctrl-b d."
+    if [ "$permission" = sandbox ]; then
+      docker image inspect lab-sandbox:current >/dev/null 2>&1 || die "the sandbox image is not built yet: sudo lab sandbox build"
+      # The container runs as the host's agent identity so workspace files keep one owner.
+      LAB_WORKSPACE=$workspace LAB_OPENCODE_CONFIG=$config LAB_SANDBOX_IMAGE=lab-sandbox:current LAB_DATA_ROOT=$DATA \
+        LAB_SANDBOX_UID=$(id -u lab-agent) LAB_SANDBOX_GID=$(id -g lab-agent) LAB_RELEASE_WORKER_DIR="$RELEASE/worker" \
+        LAB_TOOL_CLI=/opt/lab/worker/tools/cli.js LAB_INFERENCE_TOKEN="$(cat "$DATA/workspaces/$workspace/.lab/gateway.token")" \
+        tmux new-session -A -s "lab-$workspace" docker compose --file "$RELEASE/worker/sandbox/compose.yaml" run --rm sandbox
+    else
+      command -v opencode >/dev/null 2>&1 || die "opencode is not installed on the host; use --profile sandbox or pin and install it"
+      sudo -u lab-agent env OPENCODE_CONFIG="$config" LAB_WORKSPACE="$workspace" LAB_WORKSPACE_DIR="$DATA/workspaces/$workspace" \
+        LAB_KNOWLEDGE_DIR="$DATA/knowledge/$workspace" LAB_INFERENCE_TOKEN="$(cat "$DATA/workspaces/$workspace/.lab/gateway.token")" \
+        tmux new-session -A -s "lab-$workspace" -c "$DATA/workspaces/$workspace/repo" opencode
+    fi
+    ;;
+
+  sandbox)
+    [ "${1:-}" = build ] || die "usage: lab sandbox build"
+    need_root sandbox build
+    args=$(python3 - "$RELEASE/config/versions.lock.yaml" <<'PY'
+import sys, yaml
+lock = yaml.safe_load(open(sys.argv[1]))
+base = lock["images"]["sandbox-base"]
+missing = [] if base.get("digest") else ["images.sandbox-base.digest"]
+out = [f"BASE_IMAGE={base['ref'].rsplit(':', 1)[0]}@{base.get('digest')}"]
+for key, value in (lock.get("tools") or {}).items():
+    if value is None: missing.append(f"tools.{key}")
+    else: out.append(f"{key}={value}")
+if missing:
+    sys.exit("unpinned in config/versions.lock.yaml: " + ", ".join(missing))
+print("\n".join(out))
+PY
+    ) || die "cannot build the sandbox until every version is pinned ($args)"
+    build_args=()
+    while IFS= read -r pair; do build_args+=(--build-arg "$pair"); done <<<"$args"
+    docker build "${build_args[@]}" --tag lab-sandbox:current "$RELEASE/worker/sandbox"
+    ;;
+
+  -h | --help | help) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$command' (lab --help)" ;;
+esac

@@ -1,0 +1,15 @@
+{
+  "id": "tool_calling",
+  "version": 1,
+  "description": "Small schemas, one tool call per turn; validates structured arguments and latency.",
+  "max_tokens": 256,
+  "tools": [
+    {"type": "function", "function": {"name": "lookup_part", "description": "Look up a part by its ID.", "parameters": {"type": "object", "properties": {"part_id": {"type": "string"}}, "required": ["part_id"]}}},
+    {"type": "function", "function": {"name": "convert_units", "description": "Convert a value between units.", "parameters": {"type": "object", "properties": {"value": {"type": "number"}, "from_unit": {"type": "string"}, "to_unit": {"type": "string"}}, "required": ["value", "from_unit", "to_unit"]}}}
+  ],
+  "cases": [
+    {"messages": [{"role": "user", "content": "Look up part AX-2291."}], "expect_tool": {"name": "lookup_part", "arguments": {"part_id": "AX-2291"}}},
+    {"messages": [{"role": "user", "content": "Convert 12.5 kilometers to miles using the tool. Use the unit names 'km' and 'mi'."}], "expect_tool": {"name": "convert_units", "arguments": {"value": 12.5, "from_unit": "km", "to_unit": "mi"}}},
+    {"messages": [{"role": "user", "content": "I need details for part QZ-0007."}], "expect_tool": {"name": "lookup_part", "arguments": {"part_id": "QZ-0007"}}}
+  ]
+}

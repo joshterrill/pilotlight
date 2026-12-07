@@ -1,0 +1,7 @@
+engine: vllm
+schema_version: 1
+settings:
+  launch_mode: serve
+  max_model_len: 32768
+  max_num_seqs: 1
+  enable_prefix_caching: true

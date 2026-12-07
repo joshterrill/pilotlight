@@ -1,0 +1,17 @@
+{
+  "id": "sandbox",
+  "kind": "permission",
+  "description": "Inside the sandbox container. Commands run without prompting; the container bounds them (CPU, memory, pids, time, network policy, workspace bind only). Pushing to a remote still asks.",
+  "browser_allowed": true,
+  "mcp_tool_effects": { "default": "allow" },
+  "denied_paths": [],
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" }
+  ]
+}

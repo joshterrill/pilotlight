@@ -1,0 +1,14 @@
+{
+  "name": "@lab/inference-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build --compile --target=bun-linux-x64 --outfile ../../dist/bin/lab-gateway src/main.ts"
+  },
+  "dependencies": {
+    "@lab/contracts": "workspace:*",
+    "@lab/observability": "workspace:*",
+    "elysia": "1.4.32"
+  }
+}

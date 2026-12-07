@@ -1,0 +1,26 @@
+# One CIDR per line. Read by scripts/host/configure-firewall.sh and mirrored by worker/tools/lib/net-guard.ts
+# (a test keeps them equal).
+#
+# IPv4-in-IPv6 embeddings (v4-mapped ::ffff:0:0/96, NAT64 64:ff9b::/96, 6to4 2002::/16) of the IPv4 ranges
+# below are additionally refused by net-guard. They are not listed here because they are not expressible
+# as one CIDR each and are unroutable on a host without NAT64/6to4; IPv6 egress is disabled by default.
+
+0.0.0.0/8          # "this network" / unspecified
+10.0.0.0/8         # RFC 1918 (includes the lab VPC and the GPU private address)
+100.64.0.0/10      # CGNAT, includes tailnet addresses
+127.0.0.0/8        # loopback
+169.254.0.0/16     # link-local: IMDS 169.254.169.254, Amazon time sync, ECS/EKS credential endpoints
+172.16.0.0/12      # RFC 1918 (includes Docker bridges)
+192.0.0.0/24       # IETF protocol assignments
+192.168.0.0/16     # RFC 1918
+198.18.0.0/15      # benchmarking
+224.0.0.0/4        # multicast
+240.0.0.0/4        # reserved and broadcast
+
+::/96              # unspecified, loopback ::1 and deprecated IPv4-compatible addresses
+64:ff9b:1::/48     # local-use NAT64
+2001::/32          # Teredo
+fc00::/7           # unique local, includes IMDS fd00:ec2::254
+fe80::/10          # link-local
+fec0::/10          # deprecated site-local
+ff00::/8           # multicast

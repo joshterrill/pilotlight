@@ -1,0 +1,12 @@
+{
+	# The admin endpoint would let any local user rewrite this configuration.
+	admin off
+}
+
+{$LAB_DASHBOARD_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8080 {
+		# The control plane ignores this header outside vpn access; it is dropped here as well.
+		header_up -Tailscale-User-Login
+	}
+}

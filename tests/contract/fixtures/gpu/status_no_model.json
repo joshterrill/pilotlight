@@ -1,0 +1,27 @@
+{
+  "admission_closed": false,
+  "boot_id": "boot-1",
+  "drain_reason": null,
+  "draining": false,
+  "guard_healthy": false,
+  "idle": {
+    "idle_for_seconds": null,
+    "last_work_ended_at": null,
+    "reason": "idle",
+    "remaining_seconds": null,
+    "timeout_seconds": 900
+  },
+  "jobs": [],
+  "keep_alive": null,
+  "last_model_error": null,
+  "leases": {
+    "active": 0,
+    "by_kind": {}
+  },
+  "loaded_model": null,
+  "model_state": "verified",
+  "previous_shutdown": null,
+  "sequence": 0,
+  "service_state": "ready",
+  "uptime_seconds": 0.0
+}

@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-06T20:00:05Z",
+  "error": {
+    "code": "load_timeout",
+    "message": "Engine was not healthy after 1s."
+  },
+  "finished_at": "2026-12-06T20:00:05Z",
+  "job_id": "1c0815b9-5b38-4863-b89b-478b82d486c9",
+  "params": {
+    "overrides": {},
+    "profile_id": "test-alt"
+  },
+  "progress": null,
+  "result": null,
+  "state": "failed",
+  "type": "load"
+}

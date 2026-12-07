@@ -1,0 +1,20 @@
+owner             = "you@example.com"
+availability_zone = "us-west-2b" # one that offers both instance types: `make preflight`
+
+worker_ami_id = "ami-00000000000000000" # Ubuntu 24.04 LTS x86-64, from `make preflight`
+gpu_ami_id    = "ami-00000000000000000" # Deep Learning Base GPU AMI (Ubuntu 24.04), from `make preflight`
+
+access_mode = "private" # private | public | vpn: how you reach the dashboard
+
+# public:
+# dashboard_domain = "lab.example.com"
+# route53_zone_id  = "Z0123456789ABCDEFGHIJ" # optional; without it, add the A record yourself
+
+# vpn:
+# operator_logins = ["you@example.com"] # your Tailscale login
+# tailnet_domain  = "tail1234.ts.net"
+
+release_bucket = "ai-research-lab-lab-releases-123456789012" # from infra/bootstrap outputs
+backup_bucket  = "ai-research-lab-lab-backups-123456789012"
+
+# release_key, release_sha256 and release_version are written by `make release` into release.auto.tfvars.json.

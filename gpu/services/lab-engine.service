@@ -1,0 +1,19 @@
+[Unit]
+Description=AI research lab: inference engine (one model at a time; started and stopped by the supervisor)
+Requires=docker.service
+After=docker.service
+RequiresMountsFor=/srv/models
+# No [Install] section and no restart policy on purpose: the supervisor owns this unit's lifecycle, and an
+# engine must never come back on its own while the host is draining.
+
+[Service]
+Type=exec
+Environment=PYTHONPATH=/opt/lab/current/gpu LAB_RELEASE_ROOT=/opt/lab/current LAB_MODELS_ROOT=/srv/models LAB_RUN_DIR=/run/lab
+# No arguments on purpose: the runner rebuilds the container command from the root-owned release, so the
+# supervisor can only name a vetted profile.
+ExecStart=/opt/lab/venv/bin/python -m supervisor.runner
+ExecStop=/usr/bin/docker stop --time 60 lab-engine
+Restart=no
+TimeoutStartSec=120
+TimeoutStopSec=90
+KillMode=control-group

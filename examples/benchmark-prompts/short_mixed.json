@@ -1,0 +1,12 @@
+{
+  "id": "short_mixed",
+  "version": 1,
+  "description": "Short interactive prose and coding turns; representative speed and TTFT.",
+  "max_tokens": 256,
+  "cases": [
+    {"messages": [{"role": "user", "content": "In four sentences, explain why a monotonic clock is preferred over wall-clock time for measuring timeouts."}]},
+    {"messages": [{"role": "user", "content": "Write a Python function `chunk(items, size)` that yields consecutive lists of at most `size` items. Include a docstring and no extra commentary."}]},
+    {"messages": [{"role": "user", "content": "List five practical differences between TCP and UDP as short bullet points."}]},
+    {"messages": [{"role": "user", "content": "Write a Rust function that returns the median of a non-empty slice of f64 values without modifying the input."}]}
+  ]
+}

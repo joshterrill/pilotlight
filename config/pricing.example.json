@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy to config/pricing.json and fill in CURRENT on-demand rates for your region from https://aws.amazon.com/ec2/pricing/on-demand/ and https://aws.amazon.com/ebs/pricing/ (or the AWS Price List API). Record where and when you got them. The lab never guesses a price: with nulls here, the dashboard shows hours and tokens but no dollar figures, and a GPU budget cannot be set.",
+  "source": "AWS public pricing pages (fill in)",
+  "as_of": "YYYY-MM-DD",
+  "region": "us-west-2",
+  "gpu_hourly_usd": null,
+  "worker_hourly_usd": null,
+  "ebs_gp3_gb_month_usd": null,
+  "ebs_gp3_iops_month_usd": null,
+  "ebs_gp3_throughput_mibps_month_usd": null,
+  "public_ipv4_hourly_usd": null
+}

@@ -1,0 +1,56 @@
+#cloud-config
+# Keep this file free of anything release- or setting-dependent: a change to user data restarts or replaces the instance.
+write_files:
+  - path: /etc/lab/bootstrap.env
+    permissions: "0644"
+    content: |
+      LAB_AWS_REGION=${region}
+      LAB_PARAMETER_PREFIX=${parameter_prefix}
+      LAB_ROLE=${role}
+  - path: /usr/local/sbin/lab-bootstrap
+    permissions: "0755"
+    content: |
+      ${indent(6, bootstrap_script)}
+  - path: /etc/systemd/system/lab-firstboot.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=AI research lab: one-time host provisioning
+      Wants=network-online.target
+      After=network-online.target cloud-config.service
+      ConditionPathExists=!/var/lib/lab/bootstrap-complete
+      StartLimitIntervalSec=3600
+      StartLimitBurst=3
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/lab-bootstrap firstboot
+      Restart=on-failure
+      RestartSec=60
+      TimeoutStartSec=2700
+      StandardOutput=journal+console
+
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/lab-startup.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=AI research lab: per-boot release check and service start
+      Wants=network-online.target
+      After=network-online.target lab-firstboot.service
+      ConditionPathExists=/var/lib/lab/bootstrap-complete
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/local/sbin/lab-bootstrap startup
+      TimeoutStartSec=900
+
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  # runcmd runs on the first boot only; later boots are handled by the enabled units above.
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, lab-firstboot.service, lab-startup.service]
+  - [systemctl, start, --no-block, lab-firstboot.service]

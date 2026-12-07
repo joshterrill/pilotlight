@@ -1,0 +1,24 @@
+[Unit]
+Description=AI research lab: GPU idle guard (powers the instance off after the idle timeout)
+# No default dependencies: the guard must come up without the network, the supervisor or the worker.
+DefaultDependencies=no
+After=local-fs.target
+Before=lab-gpu-supervisor.service
+
+[Service]
+User=root
+SupplementaryGroups=lab-ledger
+EnvironmentFile=/etc/lab/lab.env
+Environment=PYTHONPATH=/opt/lab/current/gpu PYTHONUNBUFFERED=1
+# System Python and the standard library only: it must run before (and without) the application virtualenv.
+ExecStart=/usr/bin/python3 -m idle_guard
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/lab/ledger
+
+[Install]
+WantedBy=multi-user.target

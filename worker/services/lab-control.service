@@ -1,0 +1,31 @@
+[Unit]
+Description=AI research lab: control plane (dashboard API, AWS reconciler, wake coordinator)
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/srv/lab
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+User=lab-control
+Group=lab-control
+SupplementaryGroups=systemd-journal
+EnvironmentFile=/etc/lab/lab.env
+ExecStart=/opt/lab/current/bin/lab-control
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=control-group
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/srv/lab/control /run/lab/admin /run/lab/gateway
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

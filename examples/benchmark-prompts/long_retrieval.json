@@ -1,0 +1,18 @@
+{
+  "id": "long_retrieval",
+  "version": 1,
+  "description": "One exact value hidden in a long context. Run at 32K, then 64K/128K only for profiles verified at that length.",
+  "max_tokens": 64,
+  "default_context_tokens": 30000,
+  "cases": [
+    {
+      "messages": [{"role": "system", "content": "Answer with the requested value only."}],
+      "synthetic_context": {
+        "kind": "records",
+        "needle": "Record special: the access phrase for archive room 7 is CEDAR-4417-LANTERN.",
+        "question": "What is the access phrase for archive room 7?"
+      },
+      "expect_contains": "CEDAR-4417-LANTERN"
+    }
+  ]
+}

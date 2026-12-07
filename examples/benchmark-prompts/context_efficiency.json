@@ -1,0 +1,21 @@
+{
+  "id": "context_efficiency",
+  "version": 1,
+  "description": "Same question answered from a full pasted log (case 0) and from a bounded excerpt (case 1). Compare prompt tokens and correctness per case in the raw samples.",
+  "max_tokens": 128,
+  "default_context_tokens": 12000,
+  "cases": [
+    {
+      "messages": [{"role": "system", "content": "Answer with the failing step name only."}],
+      "synthetic_context": {"kind": "records", "needle": "ERROR step=package-artifacts exit=2 reason=\"checksum mismatch for dashboard.tar\"", "question": "Which build step failed?"},
+      "expect_contains": "package-artifacts"
+    },
+    {
+      "messages": [
+        {"role": "system", "content": "Answer with the failing step name only."},
+        {"role": "user", "content": "Build log excerpt (artifact build.log, lines 5120-5124 of 10311, sha256 on file):\nRecord 5120: status nominal\nERROR step=package-artifacts exit=2 reason=\"checksum mismatch for dashboard.tar\"\nRecord 5122: status nominal\n\nWhich build step failed?"}
+      ],
+      "expect_contains": "package-artifacts"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+# A profile can be loaded only when `enabled: true`, its revision and image digest are pinned in
+# config/versions.lock.yaml, and `blockers` is empty.
+# Capabilities are tri-state: true = verified by self-test, false = verified unsupported, null = not verified.
+version: 1
+profiles:
+  - id: qwen-flash-primary
+    repo_id: nvidia/Qwen3.8-Flash-Next-FP4-Local
+    engine: vllm
+    image_ref: vllm-qwen38
+    runtime_profile: vllm-qwen38-flash-next
+    artifact_format: safetensors
+    quantization: modelopt_fp4_local
+    architecture: Qwen4ExpForConditionalGeneration
+    license: nvidia-open-model-agreement
+    requires_remote_code: false
+    purpose: Default reasoning and coding model
+    enabled: false
+    blockers:
+      - "Offline load of a pinned snapshot through the image's PROFILE= entrypoint is undocumented (the model card passes the Hub repo ID); audit the entrypoint or switch runtime_profile to launch_mode: serve."
+      - "Not smoke-tested on g7e.8xlarge: context limit, tool calling, reasoning and resource use are unmeasured."
+    limits: { context_default: 32768, context_verified_max: null, output_default: 8192, concurrent_requests: 1 }
+    capabilities: { tools: null, reasoning: null, images: null }
+    resources: { min_gpu_vram_gib: null, min_host_ram_gib: null, model_disk_bytes: null }
+    docs_url: https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local
+
+  - id: qwen-flash-sglang
+    repo_id: nvidia/Qwen3.8-Flash-Next-NVFP4
+    engine: sglang
+    image_ref: sglang-qwen38
+    runtime_profile: sglang-qwen38-flash-next
+    artifact_format: safetensors
+    quantization: modelopt_nvfp4
+    architecture: Qwen4ExpForConditionalGeneration
+    license: nvidia-open-model-license
+    requires_remote_code: false
+    purpose: Alternate engine for performance comparison
+    enabled: false
+    blockers:
+      - "SGLang launch flags for this export on a single RTX PRO 6000 could not be read from the cookbook's rendered deploy panel; verify them against the pinned cookbook commit."
+      - "Not smoke-tested on g7e.8xlarge."
+    limits: { context_default: 32768, context_verified_max: null, output_default: 8192, concurrent_requests: 1 }
+    capabilities: { tools: null, reasoning: null, images: null }
+    resources: { min_gpu_vram_gib: null, min_host_ram_gib: 64, model_disk_bytes: null }
+    docs_url: https://github.com/sgl-project/sglang/blob/main/docs/cookbook/autoregressive/Qwen/Qwen3.8-Flash-Next.mdx
+
+  - id: qwen-small-fast
+    repo_id: Qwen/Qwen3.6-35B-A3B-FP8
+    engine: vllm
+    image_ref: vllm-upstream
+    runtime_profile: vllm-qwen36-small
+    artifact_format: safetensors
+    quantization: fp8
+    architecture: null
+    license: null
+    requires_remote_code: false
+    purpose: Smaller model for latency comparison
+    enabled: false
+    blockers:
+      - "Repository exists (revision pinned), but its file format, license and launch flags have not been reviewed."
+      - "Not smoke-tested on g7e.8xlarge."
+    limits: { context_default: 32768, context_verified_max: null, output_default: 8192, concurrent_requests: 1 }
+    capabilities: { tools: null, reasoning: null, images: null }
+    resources: { min_gpu_vram_gib: null, min_host_ram_gib: null, model_disk_bytes: null }
+    docs_url: null
+
+  - id: qwen-coder-next
+    repo_id: Qwen/Qwen3-Coder-Next
+    engine: vllm
+    image_ref: vllm-upstream
+    runtime_profile: vllm-qwen-coder-next
+    artifact_format: safetensors
+    quantization: null
+    architecture: null
+    license: null
+    requires_remote_code: false
+    purpose: Coding baseline
+    enabled: false
+    blockers:
+      - "A quantized export that fits one 96 GB GPU has not been selected or verified."
+      - "Not smoke-tested on g7e.8xlarge."
+    limits: { context_default: 32768, context_verified_max: null, output_default: 8192, concurrent_requests: 1 }
+    capabilities: { tools: null, reasoning: null, images: null }
+    resources: { min_gpu_vram_gib: null, min_host_ram_gib: null, model_disk_bytes: null }
+    docs_url: null
+
+  - id: gguf-baseline
+    repo_id: null
+    engine: llamacpp
+    image_ref: llamacpp-cuda
+    runtime_profile: llamacpp-gguf-baseline
+    artifact_format: gguf
+    quantization: null
+    architecture: null
+    license: null
+    requires_remote_code: false
+    purpose: Portable GGUF baseline
+    enabled: false
+    blockers:
+      - "Operator must choose a GGUF repository and file (set repo_id here and model_file in the runtime profile)."
+      - "llama.cpp CUDA build not verified on Blackwell."
+    limits: { context_default: 32768, context_verified_max: null, output_default: 8192, concurrent_requests: 1 }
+    capabilities: { tools: null, reasoning: null, images: null }
+    resources: { min_gpu_vram_gib: null, min_host_ram_gib: null, model_disk_bytes: null }
+    docs_url: https://github.com/ggml-org/llama.cpp
+
+  - id: deepseek-offload-research
+    repo_id: deepseek-ai/DeepSeek-V4.1-Flash-1017
+    engine: vllm
+    image_ref: null
+    runtime_profile: null
+    artifact_format: safetensors
+    quantization: null
+    architecture: null
+    license: null
+    requires_remote_code: false
+    download_allowed: false
+    purpose: Study only (CPU/GPU offload research); never a default
+    enabled: false
+    blockers:
+      - "No supported open runtime for this checkpoint in this lab."
+      - "Original checkpoint needs far more host RAM than the 256 GiB on g7e.8xlarge; download is disabled."
+    limits: { context_default: 32768, context_verified_max: null, output_default: 8192, concurrent_requests: 1 }
+    capabilities: { tools: null, reasoning: null, images: null }
+    resources: { min_gpu_vram_gib: null, min_host_ram_gib: null, model_disk_bytes: null }
+    docs_url: https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090

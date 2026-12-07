@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# FAKE terraform for tests. Records invocations; `console` evaluates cidrhost for /24s; `output` reads canned JSON.
+set -euo pipefail
+printf '%s\n' "$*" >>"${FAKE_TF_LOG:?}"
+case "$*" in
+  "version -json"|"-version"|"version") echo '{"terraform_version":"1.16.5"}' ;;
+  *"state list"*) if [ "${FAKE_TF_DEPLOYED:-0}" = 1 ]; then printf 'module.network.aws_vpc.this\nmodule.storage.aws_ebs_volume.gpu_models\n'; fi ;;
+  *" apply "*lab.tfplan*) if [ -n "${FAKE_TF_APPLY_ERROR:-}" ]; then printf 'module.gpu.aws_instance.this: Creating...\n\nError: creating EC2 Instance: operation error EC2: RunInstances, api error %s: We currently do not have sufficient capacity.\n' "$FAKE_TF_APPLY_ERROR" >&2; exit 1; fi; echo "Apply complete!" ;;
+  *console*) read -r expr; printf '%s\n' "$expr" | sed -E 's/cidrhost\("([0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+\/[0-9]+", *([0-9]+)\)/"\1.\2"/' ;;
+  *"output -json"*)
+    if [ "${FAKE_TF_NO_STATE:-0}" = 1 ]; then echo "Error: Backend initialization required, please run \"terraform init\"" >&2; exit 1; fi
+    if [[ "$*" == *bootstrap* ]]; then
+      echo '{"state_bucket":{"value":"ai-research-lab-lab-tfstate-123456789012"},"release_bucket":{"value":"ai-research-lab-lab-releases-123456789012"},"backup_bucket":{"value":"ai-research-lab-lab-backups-123456789012"},"deployer_role_arn":{"value":null}}'
+    elif [ -n "${FAKE_TF_OUTPUTS:-}" ]; then
+      printf '%s\n' "$FAKE_TF_OUTPUTS"
+    else
+      echo '{"worker_instance_id":{"value":"i-0aaaaaaaaaaaaaaaa"},"gpu_instance_id":{"value":"i-0bbbbbbbbbbbbbbbb"},"aws_region":{"value":"us-west-2"},"aws_account_id":{"value":"123456789012"},"project":{"value":"ai-research-lab"},"environment":{"value":"lab"},"dashboard_url":{"value":"https://lab-worker.tail1234.ts.net"}}'
+    fi ;;
+  *) : ;;
+esac

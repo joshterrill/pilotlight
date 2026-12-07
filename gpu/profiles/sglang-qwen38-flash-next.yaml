@@ -1,0 +1,13 @@
+# Source: SGLang Qwen3.8-Flash-Next cookbook prose (RTX PRO 6000 section), read 2026-12-06. The per-cell
+# commands are rendered client-side and were not readable; treat every value as unverified until checked
+# against the pinned cookbook commit.
+engine: sglang
+schema_version: 1
+settings:
+  mem_fraction_static: 0.94
+  moe_runner_backend: flashinfer_cutlass
+  ple_offload_embedding: true
+  reasoning_parser: auto
+  tool_call_parser: auto
+  max_running_requests: 1
+  shm_size_gib: 32

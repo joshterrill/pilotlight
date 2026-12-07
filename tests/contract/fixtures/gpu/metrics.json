@@ -1,0 +1,61 @@
+{
+  "boot_id": "boot-1",
+  "devices": [
+    {
+      "clock_graphics_mhz": null,
+      "clock_memory_mhz": null,
+      "compute_capability": null,
+      "cuda_driver_version": null,
+      "driver_version": "0.0",
+      "ecc_errors_uncorrected": null,
+      "fan_percent": null,
+      "gpu_utilization_percent": 3.0,
+      "index": 0,
+      "memory_free_bytes": 102005473280,
+      "memory_total_bytes": 103079215104,
+      "memory_used_bytes": 1073741824,
+      "memory_utilization_percent": null,
+      "name": "MOCK GPU (test fixture)",
+      "pcie_rx_bytes_per_second": null,
+      "pcie_tx_bytes_per_second": null,
+      "power_limit_watts": null,
+      "power_watts": 60.5,
+      "temperature_celsius": 40.0,
+      "uuid": "GPU-mock"
+    }
+  ],
+  "engine": {
+    "cache_reuse_ratio": null,
+    "decode_tokens_per_second": null,
+    "host_ram_used_bytes": null,
+    "profile_id": "test-vllm",
+    "queued_requests": 0,
+    "running_requests": 0,
+    "speculative_acceptance_ratio": null,
+    "ttft_seconds": null
+  },
+  "errors": [],
+  "host": {
+    "cpu_percent": 50.0,
+    "disks": [
+      {
+        "mount": "/",
+        "total_bytes": 494384795648,
+        "used_bytes": 14093914112
+      },
+      {
+        "mount": "/private/var/folders/j6/xl67t2rx1gnc9sxqlyh4kcxr0000gn/T/pytest-of-josh/pytest-20/test_gpu_api_fixtures_match_wh0/models",
+        "total_bytes": 494384795648,
+        "used_bytes": 429940666368
+      }
+    ],
+    "memory_total_bytes": 25769803776,
+    "memory_used_bytes": 20478853120,
+    "swap_used_bytes": 8636923904
+  },
+  "idle": {
+    "remaining_seconds": null
+  },
+  "sampled_at": "2026-12-06T20:00:05Z",
+  "sequence": 2
+}

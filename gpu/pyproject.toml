@@ -1,0 +1,34 @@
+[project]
+name = "lab-gpu"
+version = "0.1.0"
+description = "GPU-side supervisor, admission ledger, idle guard and engine adapters"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "httpx",
+  "pydantic",
+  "pyyaml",
+  "huggingface_hub",
+  "nvidia-ml-py",
+  "psutil",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

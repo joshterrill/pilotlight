@@ -1,0 +1,47 @@
+{
+  "boot_id": "boot-1",
+  "items": [
+    {
+      "artifact_format": "safetensors",
+      "inventory_id": "c1f17d3883c39bed",
+      "loaded": true,
+      "logical_bytes": 8,
+      "quantization": null,
+      "reclaimable_bytes": 8,
+      "repo_id": "org/test-vllm",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "state": "verified",
+      "verification": {
+        "files_git_sha1": 0,
+        "files_sha256": 0,
+        "files_size_only": 1,
+        "files_total": 1
+      },
+      "verified_at": "2026-12-06T20:00:00Z"
+    },
+    {
+      "artifact_format": "safetensors",
+      "inventory_id": "d2158b4071976961",
+      "loaded": false,
+      "logical_bytes": 8,
+      "quantization": null,
+      "reclaimable_bytes": 8,
+      "repo_id": "org/test-alt",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "state": "verified",
+      "verification": {
+        "files_git_sha1": 0,
+        "files_sha256": 0,
+        "files_size_only": 1,
+        "files_total": 1
+      },
+      "verified_at": "2026-12-06T20:00:00Z"
+    }
+  ],
+  "observed_at": "2026-12-06T20:00:05Z",
+  "volume": {
+    "free_bytes": 17512218624,
+    "reserve_bytes": 49438479564,
+    "total_bytes": 494384795648
+  }
+}

@@ -1,0 +1,63 @@
+# Written by `scripts/resolve-versions.sh --write`; review the diff before committing.
+#   digest / revision: null  => unresolved; any profile using it is blocked.
+#   hardware_verified: false => resolved but never smoke-tested on the target GPU.
+# tools: build arguments for worker/sandbox/Dockerfile, filled in by hand. `lab sandbox build` refuses to run
+# while any of them is null.
+schema: 1
+images:
+  vllm-qwen38:
+    ref: ghcr.io/local-inference-lab/vllm:release-10152026
+    digest: sha256:745feb916ee816f5409fd58386114be4f22fbede7f9c0e0a7b8c4fe8dac0fb29
+    resolved_at: '2026-12-06'
+    hardware_verified: false
+  vllm-upstream:
+    ref: docker.io/vllm/vllm-openai:latest
+    digest: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    resolved_at: '2026-12-06'
+    hardware_verified: false
+  sglang-qwen38:
+    ref: docker.io/lmsysorg/sglang:dev-qwen38-next-local
+    digest: sha256:9d2a843c706c74bc259c0d9abf360551eb2734e1e7d255ab012a6965f10480b6
+    resolved_at: '2026-12-06'
+    hardware_verified: false
+  llamacpp-cuda:
+    ref: ghcr.io/ggml-org/llama.cpp:server-cuda
+    digest: sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    resolved_at: '2026-12-06'
+    hardware_verified: false
+  searxng:
+    ref: docker.io/searxng/searxng:latest
+    digest: sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581
+    resolved_at: '2026-12-06'
+    hardware_verified: false
+  sandbox-base:
+    ref: docker.io/library/ubuntu:24.04
+    digest: sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+    resolved_at: '2026-12-06'
+    hardware_verified: false
+models:
+  nvidia/Qwen3.8-Flash-Next-FP4-Local:
+    revision: b9ce18a6887e18c089fdea8509a33e63429a3300
+    resolved_at: '2026-12-06'
+  nvidia/Qwen3.8-Flash-Next-NVFP4:
+    revision: fc694b54fb0174e0913e6adf86691ef85a4ead47
+    resolved_at: '2026-12-06'
+  Qwen/Qwen3.6-35B-A3B-FP8:
+    revision: c653bba46dfa06e9658dcc0b0dc87fe4685f14a2
+    resolved_at: '2026-12-06'
+  Qwen/Qwen3-Coder-Next:
+    revision: a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb
+    resolved_at: '2026-12-06'
+tools:
+  NODE_VERSION: null
+  NODE_SHA256: null
+  PNPM_VERSION: null
+  BUN_VERSION: null
+  BUN_SHA256: null
+  UV_VERSION: null
+  UV_SHA256: null
+  RUSTUP_VERSION: null
+  RUSTUP_SHA256: null
+  RUST_TOOLCHAIN: null
+  OPENCODE_URL: null
+  OPENCODE_SHA256: null

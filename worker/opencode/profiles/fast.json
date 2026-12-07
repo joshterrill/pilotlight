@@ -1,0 +1,10 @@
+{
+  "id": "fast",
+  "kind": "task",
+  "description": "Short routine coding and lookups. Lowest reasoning the model supports; local memory and command tools only.",
+  "reasoning": "low",
+  "output_tokens_max": 8192,
+  "tool_groups": ["memory", "artifact"],
+  "browser": false,
+  "budget": { "max_tool_calls": 40, "max_generated_tokens": 32000, "max_active_minutes": 20 }
+}

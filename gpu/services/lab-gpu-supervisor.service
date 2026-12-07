@@ -1,0 +1,30 @@
+[Unit]
+Description=AI research lab: GPU supervisor (admission, jobs, engine lifecycle; mTLS on the private port)
+Wants=network-online.target
+After=network-online.target lab-idle-guard.service
+Requires=lab-idle-guard.service
+RequiresMountsFor=/srv/models
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+User=lab-supervisor
+Group=lab-supervisor
+SupplementaryGroups=lab-ledger lab-models systemd-journal
+EnvironmentFile=/etc/lab/lab.env
+Environment=PYTHONPATH=/opt/lab/current/gpu PYTHONUNBUFFERED=1 LAB_RELEASE_ROOT=/opt/lab/current
+ExecStart=/opt/lab/venv/bin/python -m supervisor
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+KillMode=control-group
+RuntimeDirectory=lab
+RuntimeDirectoryPreserve=yes
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/lab/ledger /srv/models/jobs /run/lab
+
+[Install]
+WantedBy=multi-user.target

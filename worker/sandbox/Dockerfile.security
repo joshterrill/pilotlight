@@ -1,0 +1,72 @@
+# syntax=docker/dockerfile:1
+#
+# For AUTHORIZED security research only: build it only for a workspace whose SCOPE.md names the authorized
+# targets, and run specimens with the `sandbox-isolated` service (no network).
+#
+# NOT YET BUILT: see the note in Dockerfile.
+
+ARG SANDBOX_IMAGE
+FROM ${SANDBOX_IMAGE}
+
+USER root
+SHELL ["/bin/bash", "-Eeuo", "pipefail", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive
+
+ARG GDB_VERSION=""
+ARG YARA_VERSION=""
+ARG BINWALK_VERSION=""
+ARG TSHARK_VERSION=""
+RUN packages=() \
+ && if [ -n "${GDB_VERSION}" ]; then packages+=("gdb=${GDB_VERSION}"); fi \
+ && if [ -n "${YARA_VERSION}" ]; then packages+=("yara=${YARA_VERSION}"); fi \
+ && if [ -n "${BINWALK_VERSION}" ]; then packages+=("binwalk=${BINWALK_VERSION}"); fi \
+ && if [ -n "${TSHARK_VERSION}" ]; then packages+=("tshark=${TSHARK_VERSION}"); fi \
+ && if [ "${#packages[@]}" -gt 0 ]; then \
+      apt-get update \
+   && apt-get install -y --no-install-recommends "${packages[@]}" \
+   && rm -rf /var/lib/apt/lists/*; \
+    fi
+
+ARG RADARE2_VERSION=""
+ARG RADARE2_SHA256=""
+RUN if [ -n "${RADARE2_VERSION}" ]; then \
+      : "${RADARE2_SHA256:?build arg RADARE2_SHA256 is required with RADARE2_VERSION}" \
+   && curl -fsSLo /tmp/radare2.deb "https://github.com/radareorg/radare2/releases/download/${RADARE2_VERSION}/radare2_${RADARE2_VERSION}_amd64.deb" \
+   && echo "${RADARE2_SHA256}  /tmp/radare2.deb" | sha256sum -c - \
+   && apt-get update \
+   && apt-get install -y --no-install-recommends /tmp/radare2.deb \
+   && rm -rf /tmp/radare2.deb /var/lib/apt/lists/*; \
+    fi
+
+ARG GHIDRA_URL=""
+ARG GHIDRA_SHA256=""
+ARG GHIDRA_JDK_PACKAGE=""
+RUN if [ -n "${GHIDRA_URL}" ]; then \
+      : "${GHIDRA_SHA256:?build arg GHIDRA_SHA256 is required with GHIDRA_URL}" "${GHIDRA_JDK_PACKAGE:?build arg GHIDRA_JDK_PACKAGE (name=version) is required with GHIDRA_URL}" \
+   && apt-get update \
+   && apt-get install -y --no-install-recommends "${GHIDRA_JDK_PACKAGE}" \
+   && rm -rf /var/lib/apt/lists/* \
+   && curl -fsSLo /tmp/ghidra.zip "${GHIDRA_URL}" \
+   && echo "${GHIDRA_SHA256}  /tmp/ghidra.zip" | sha256sum -c - \
+   && unzip -q /tmp/ghidra.zip -d /opt \
+   && ln -s "$(find /opt -maxdepth 2 -type f -name analyzeHeadless -path '*support*' | head -n 1)" /usr/local/bin/analyzeHeadless \
+   && rm /tmp/ghidra.zip; \
+    fi
+
+ARG SEMGREP_VERSION=""
+ARG FRIDA_TOOLS_VERSION=""
+ARG Z3_SOLVER_VERSION=""
+ARG SYMPY_VERSION=""
+RUN requirements=() \
+ && if [ -n "${SEMGREP_VERSION}" ]; then requirements+=("semgrep==${SEMGREP_VERSION}"); fi \
+ && if [ -n "${FRIDA_TOOLS_VERSION}" ]; then requirements+=("frida-tools==${FRIDA_TOOLS_VERSION}"); fi \
+ && if [ -n "${Z3_SOLVER_VERSION}" ]; then requirements+=("z3-solver==${Z3_SOLVER_VERSION}"); fi \
+ && if [ -n "${SYMPY_VERSION}" ]; then requirements+=("sympy==${SYMPY_VERSION}"); fi \
+ && if [ "${#requirements[@]}" -gt 0 ]; then \
+      uv venv /opt/security-venv \
+   && uv pip install --python /opt/security-venv/bin/python --no-cache "${requirements[@]}" \
+   && chmod -R a+rX /opt/security-venv; \
+    fi
+ENV PATH=/opt/security-venv/bin:${PATH}
+
+USER agent

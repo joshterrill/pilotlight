@@ -1,0 +1,52 @@
+{
+  "admission_closed": true,
+  "boot_id": "boot-1",
+  "drain_reason": "manual_stop",
+  "draining": true,
+  "guard_healthy": false,
+  "idle": {
+    "idle_for_seconds": null,
+    "last_work_ended_at": "2026-12-06T20:00:00Z",
+    "reason": "draining",
+    "remaining_seconds": null,
+    "timeout_seconds": 900
+  },
+  "jobs": [],
+  "keep_alive": {
+    "reason": "fixture",
+    "remaining_seconds": 1795.0
+  },
+  "last_model_error": {
+    "at": "2026-12-06T20:00:05Z",
+    "code": "load_timeout",
+    "message": "Engine was not healthy after 1s."
+  },
+  "leases": {
+    "active": 1,
+    "by_kind": {
+      "keep_alive": 1
+    }
+  },
+  "loaded_model": {
+    "capabilities": {
+      "images": null,
+      "reasoning": null,
+      "tools": true
+    },
+    "context_limit_tokens": 32768,
+    "engine": "vllm",
+    "engine_version": null,
+    "epoch": 2,
+    "loaded_at": "2026-12-06T20:00:05Z",
+    "output_limit_tokens": 8192,
+    "profile_id": "test-vllm",
+    "quantization": null,
+    "repo_id": "org/test-vllm",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "model_state": "ready",
+  "previous_shutdown": null,
+  "sequence": 8,
+  "service_state": "draining",
+  "uptime_seconds": 5.0
+}

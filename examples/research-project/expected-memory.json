@@ -1,0 +1,24 @@
+{
+  "source": { "path": "sources/gpu-idle-notes.md", "title": "GPU idle shutdown notes", "min_chunks": 1 },
+  "findings": [
+    {
+      "claim": "The GPU stops itself after 900 continuous seconds without qualifying work.",
+      "status": "verified",
+      "evidence": "gpu-idle-notes.md, section Policy"
+    },
+    {
+      "claim": "Shortening the watchdog tick reduces shutdown latency.",
+      "status": "hypothesis"
+    },
+    {
+      "claim": "Scratch NVMe can hold the authoritative copy of the model weights.",
+      "status": "failed",
+      "evidence": "gpu-idle-notes.md, section Storage: instance-store data is lost on every stop"
+    }
+  ],
+  "searches": [
+    { "query": "watchdog lease ledger five seconds", "expect_kind": "chunk", "expect_text": "lease ledger" },
+    { "query": "900 continuous seconds", "expect_kind": "finding", "expect_status": "verified" },
+    { "query": "scratch NVMe authoritative weights", "expect_kind": "hypothesis", "expect_status": "failed" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "long_coding",
+  "version": 1,
+  "description": "Several thousand tokens of code context, ~2K tokens of code out. Primary workload for the 100 tok/s target.",
+  "max_tokens": 2048,
+  "default_context_tokens": 6000,
+  "cases": [
+    {
+      "messages": [{"role": "system", "content": "You are a careful software engineer. Output only code."}],
+      "synthetic_context": {
+        "kind": "code",
+        "needle": "def normalize_interval(start, end):\n    \"\"\"Return (start, end) ordered ascending; raise ValueError if either is negative.\"\"\"\n    raise NotImplementedError",
+        "question": "The module above contains `normalize_interval`, which is not implemented. Implement it, then write a complete `IntervalSet` class in the same style (add, remove, contains, merge overlapping intervals, iterate in order) and a pytest test module covering edge cases."
+      }
+    },
+    {
+      "messages": [{"role": "system", "content": "You are a careful software engineer. Output only code."}],
+      "synthetic_context": {
+        "kind": "code",
+        "needle": "def parse_duration(text):\n    \"\"\"Parse strings such as '1h30m', '45s', '2d' into seconds. Raise ValueError on bad input.\"\"\"\n    raise NotImplementedError",
+        "question": "Implement `parse_duration` from the module above, then write a `RateLimiter` class (token bucket, injectable clock, thread-safe) that uses it for configuration, with a pytest test module."
+      }
+    }
+  ]
+}

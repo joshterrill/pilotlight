@@ -1,0 +1,18 @@
+{
+  "id": "research_reasoning",
+  "version": 1,
+  "description": "Multi-step reasoning over a long record set; reasoning throughput and token cost.",
+  "max_tokens": 2048,
+  "default_context_tokens": 10000,
+  "cases": [
+    {
+      "messages": [{"role": "system", "content": "Answer precisely and show the steps you used."}],
+      "synthetic_context": {
+        "kind": "records",
+        "needle": "Calibration note: sensor batch K-17 reads 3.5 units high between records 400 and 800, and 1.25 units low afterwards.",
+        "question": "A reading of 41.0 was taken from batch K-17 at record 650, and a reading of 18.5 at record 900. Using the calibration note in the records, what are the corrected values and their sum? Explain each correction."
+      },
+      "expect_contains": "57.25"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/*/src",
+    "apps/control-plane/src",
+    "apps/inference-gateway/src",
+    "worker/tools",
+    "tests/unit",
+    "tests/contract",
+    "tests/integration"
+  ],
+  "exclude": ["**/node_modules", "**/dist"]
+}

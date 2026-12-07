@@ -1,0 +1,28 @@
+[Unit]
+Description=AI research lab: inference gateway (private OpenAI-compatible endpoint for agents)
+Wants=network-online.target lab-control.service
+After=network-online.target lab-control.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+User=lab-gateway
+Group=lab-gateway
+EnvironmentFile=/etc/lab/lab.env
+ExecStart=/opt/lab/current/bin/lab-gateway
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=control-group
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
