@@ -93,7 +93,7 @@ describe("scripts/tf.sh apply", () => {
     writeFileSync(join(again.env, "lab.tfplan"), "plan");
     const retried = again.run("tf.sh", ["apply"], {}, "\n\nlab\n");
     expect(retried.code).toBe(0);
-    expect(retried.out).toContain('Type "lab" and press Enter to continue');
+    expect(retried.out).toContain('Type "lab" and press Enter to confirm');
     expect(retried.out).toContain("Nothing was typed");
     expect(retried.out).toContain("Applied.");
 
